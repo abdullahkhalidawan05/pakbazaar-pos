@@ -16,6 +16,7 @@ const stockRoutes = require('./routes/stock');
 const creditRoutes = require('./routes/credits');
 const reportRoutes = require('./routes/reports');
 const expenseRoutes = require('./routes/expenses');
+const restaurantRoutes = require('./routes/restaurant');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -35,6 +36,7 @@ app.use('/api/stock', stockRoutes);
 app.use('/api/credits', creditRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/expenses', expenseRoutes);
+app.use('/api/restaurant', restaurantRoutes);
 
 // Database connection status.
 app.get('/api/health', async (req, res) => {
