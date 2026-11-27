@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POS — Shop Workspace</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f766e;
@@ -1832,19 +1829,312 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 @media(max-width:760px){body.business-restaurant .app-layout{grid-template-columns:minmax(0,1fr);padding-bottom:0}body.business-restaurant .catalog-panel{display:flex!important}body.business-restaurant .workspace-nav{bottom:0}#restaurantWorkspace{padding:16px}.rest-heading{align-items:flex-start}.rest-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 @media(max-width:480px){.rest-grid{grid-template-columns:1fr}.rest-heading{flex-direction:column}.rest-line{grid-template-columns:minmax(100px,1fr) 70px auto}}
 </style>
-</head>
-<body class="mode-retail">
+<style>
+/* Workspace v2: screen-only styles keep thermal receipt printing unchanged. */
+@media screen {
+ :root{--primary:#087f73;--primary-hover:#06675e;--primary-light:#eaf7f4;--primary-border:#a8d9cf;--accent:#087f73;--ink:#172b3a;--slate-700:#344054;--slate-600:#475467;--slate-500:#667085;--slate-400:#7b8797;--slate-300:#cbd2da;--slate-200:#e4e8ee;--slate-100:#f2f4f7;--slate-50:#f8fafc;--danger:#b42318;--danger-light:#fff0ee;--warning:#92400e;--warning-light:#fff7e8;--radius-sm:8px;--radius-md:12px;--radius-lg:18px;--shadow-sm:0 1px 3px #10182808;--shadow-md:0 5px 18px #1018280b;--shadow-lg:0 24px 80px #10182825;}
+ body.ui-v2{font-family:Inter,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.5;color:var(--ink);background:#f5f7fa;letter-spacing:0;}
+ .ui-v2 button,.ui-v2 input,.ui-v2 select,.ui-v2 textarea{font-family:inherit;letter-spacing:0;}
+ .ui-v2 button:focus-visible,.ui-v2 a:focus-visible,.ui-v2 [tabindex]:focus-visible{outline:3px solid #087f73;outline-offset:3px;}
+ .ui-v2 input:focus,.ui-v2 select:focus,.ui-v2 textarea:focus{outline:2px solid #087f73;outline-offset:1px;box-shadow:0 0 0 4px #087f7312;border-color:#087f73;}
+ .ui-v2 button:disabled{cursor:not-allowed;opacity:.5;transform:none!important;box-shadow:none;}
+ .ui-v2 button{touch-action:manipulation;}
+ .ui-v2 input,.ui-v2 select,.ui-v2 textarea{color:#172b3a;}
+ .ui-v2 input::placeholder,.ui-v2 textarea::placeholder{color:#667085;opacity:1;}
+ .skip-link{position:fixed;top:-100px;left:20px;padding:12px 18px;background:#fff;color:#172b3a;z-index:9999;border:2px solid #087f73;border-radius:8px;}
+ .skip-link:focus{top:12px;}
+ .ui-v2 .app-layout{grid-template-columns:208px minmax(0,1fr) 360px;background:#f5f7fa;gap:0;height:100dvh;}
+ body.ui-v2.business-restaurant .app-layout{grid-template-columns:208px minmax(0,1fr);}
+ .ui-v2 .workspace-nav{background:#122332;color:#d1dce5;padding:22px 14px 16px;gap:22px;border-right:1px solid #0c1b27;}
+ .ui-v2 .workspace-logo.neutral-shopping-logo{width:52px;height:52px;margin-left:10px;align-self:flex-start;border:1px solid #ffffff26;border-radius:14px;color:#64d8c4;background:#ffffff08;}
+ .ui-v2 .workspace-logo.neutral-shopping-logo svg{width:28px;height:28px;}
+ .ui-brand-caption{padding:0 12px;margin-top:-13px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b0c0ce;}
+ .ui-v2 #workspaceNavigation{width:100%;overflow-y:auto;scrollbar-color:#405464 transparent;}
+ .ui-v2 .workspace-nav .topbar-actions{gap:5px;width:100%;}
+ .ui-v2 .workspace-nav .btn-nav,.ui-v2 .workspace-sell{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;min-height:46px;padding:11px 13px;width:100%;border-radius:9px;color:#c8d4df;font-size:13px;font-weight:550;line-height:1.4;background:transparent;box-shadow:none;border:1px solid transparent;text-align:left;}
+ .ui-v2 .workspace-nav .nav-icon{width:19px;height:19px;flex:0 0 19px;font-size:18px;}
+ .ui-v2 .workspace-nav .nav-icon svg{width:19px;height:19px;stroke-width:1.7;}
+ .ui-v2 .workspace-nav .btn-nav:hover,.ui-v2 .workspace-sell:hover{background:#213748;color:#fff;}
+ .ui-v2 .workspace-nav .btn-nav.primary{margin:7px 0;background:#1c3f43;color:#d2fff3;border:1px solid #356263;}
+ .ui-v2 .workspace-nav .nav-active,.ui-v2 .workspace-nav .btn-nav.nav-active{background:#e7faf4;color:#105d50;border:1px solid #e7faf4;box-shadow:none;font-weight:650;}
+ .ui-v2 .workspace-account{border-top:1px solid #ffffff1c;padding:16px 1px 0;}
+ .ui-v2 .workspace-account .user-pill{background:none;border:none;padding:0;gap:8px;width:100%;display:flex;align-items:center;}
+ .ui-v2 .user-avatar{width:34px;height:34px;min-width:34px;background:#284355;color:#deedf4;border-radius:10px;font-size:13px;}
+ .ui-v2 .workspace-account .user-details{flex:1;min-width:0;}
+ .ui-v2 .workspace-account .user-name{color:#fff;font-size:12px;max-width:83px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+ .ui-v2 .user-role-badge{font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;}
+ .ui-v2 .workspace-account .user-role-badge{color:#b3c4d2;background:none;padding:0;}
+ .ui-v2 .workspace-account .btn-switch-user{border:1px solid #ffffff30;color:#d4e0e9;background:none;border-radius:7px;min-height:34px;min-width:38px;padding:5px 7px;font-size:11px;}
+ .ui-v2 .catalog-panel{background:#f5f7fa;min-width:0;}
+ .ui-v2 .topbar{min-height:78px;padding:16px 26px;background:#fff;border-bottom:1px solid #e4e8ee;gap:14px;box-shadow:none;flex-shrink:0;}
+ .ui-v2 .brand-section{min-width:0;}
+ .ui-v2 .brand-icon{display:none;}
+ .ui-v2 .brand-title{font-size:16px;font-weight:650;letter-spacing:-.3px;gap:9px;flex-wrap:wrap;}
+ .ui-v2 #headerStoreName{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .ui-v2 .store-badge{background:#edf6f3;color:#176757;border:1px solid #d1e9df;font-size:10px;padding:3px 7px;border-radius:5px;font-weight:600;}
+ .ui-v2 .brand-subtitle{color:#667085;font-size:11px;margin-top:3px;max-width:260px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+ .ui-v2 .workspace-header-meta{display:flex;align-items:center;gap:14px;margin-left:auto;}
+ .ui-v2 .workspace-date{font-size:11px;color:#475467;font-weight:500;white-space:nowrap;}
+ .ui-v2 .backend-status-pill{font-size:10px;border:1px solid #e4e8ee;background:#fff;border-radius:6px;padding:5px 8px;color:#475467;}
+ .ui-v2 .backend-status-pill.online{background:#f0faf5;color:#17634b;border-color:#cce9da;}
+ .ui-v2 .backend-status-pill.offline{background:#fff1ef;color:#b42318;border-color:#f6d3cf;}
+ .ui-v2 .status-dot{width:6px;height:6px;}
+ .ui-command-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:38px;padding:7px 11px;border:1px solid #d7dee7;border-radius:8px;color:#475467;background:#fff;font-size:12px;white-space:nowrap;}
+ .ui-command-trigger kbd{font:10px inherit;background:#f2f4f7;border:1px solid #e4e8ee;border-radius:4px;padding:1px 4px;}
+ .ui-v2 .catalog-body{padding:26px;gap:18px;overflow-y:auto;background:#f5f7fa;}
+ .ui-v2 .workspace-heading{margin:0;align-items:flex-end;gap:12px;}
+ .ui-v2 .workspace-heading h1{font-size:30px;font-weight:650;letter-spacing:-1.1px;line-height:1.2;color:#172b3a;}
+ .ui-v2 .workspace-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#526777;font-weight:650;}
+ .ui-v2 .workspace-heading h1 .heading-dot,.ui-v2 .heading-dot{color:#0b8b79;}
+ .ui-v2 .workspace-heading p{font-size:12px;color:#475467;line-height:1.6;margin-top:7px;}
+ .ui-v2 .workspace-shortcut{font-size:10px;color:#667085;white-space:nowrap;}
+ .ui-v2 .workspace-shortcut kbd{background:#fff;border:1px solid #d7dee7;color:#475467;border-radius:4px;padding:3px 6px;margin-left:4px;}
+ .ui-v2 .workspace-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;}
+ .ui-v2 .workspace-insight{padding:13px 12px;background:#fff;border:1px solid #e4e8ee;border-radius:11px;gap:10px;min-width:0;box-shadow:0 1px 2px #10182803;}
+ .ui-v2 .insight-icon{background:#e9f5f2;color:#15725e;border-radius:8px;width:32px;height:32px;flex:0 0 32px;font-size:15px;}
+ .ui-v2 .insight-icon.amber{background:#fff4e1;color:#92400e;}
+ .ui-v2 .insight-icon.purple{background:#f1efff;color:#5d4b9a;}
+ .ui-v2 .workspace-insight small{font-size:10px;color:#475467;line-height:1.3;}
+ .ui-v2 .workspace-insight strong{font-size:21px;font-weight:650;color:#172b3a;font-variant-numeric:tabular-nums;line-height:1.3;}
+ .ui-v2 .search-row{margin:0;}
+ .ui-v2 .search-box{width:100%;}
+ .ui-v2 .search-input{height:49px;background:#fff;border:1px solid #cfd8e3;border-radius:10px;padding-left:43px;padding-right:90px;box-shadow:none;font-size:13px;color:#172b3a;}
+ .ui-v2 .search-box>svg{width:18px;height:18px;left:15px;color:#526777;}
+ .ui-v2 .scanner-badge{right:12px;font-size:9px;background:#f2f4f7;color:#526777;border:1px solid #e4e8ee;padding:4px 6px;}
+ .ui-v2 .expiry-filter-row{justify-content:flex-end;gap:10px;font-size:12px;margin:0;}
+ .ui-v2 .expiry-filter-row select{width:auto;min-height:36px;font-size:11px;padding:6px 28px 6px 10px;border:1px solid #d7dee7;border-radius:7px;background-color:#fff;}
+ .ui-v2 .categories-bar{gap:7px;padding:0 0 5px;border:0;overflow-x:auto;flex-wrap:nowrap;min-height:41px;}
+ .ui-v2 .category-chip{background:#fff;border:1px solid #dce3eb;color:#475467;border-radius:8px;min-height:36px;padding:8px 13px;font-size:11px;line-height:1.4;font-weight:550;flex-shrink:0;}
+ .ui-v2 .category-chip.active{background:#172f3e;color:#fff;border-color:#172f3e;box-shadow:none;}
+ .ui-v2 .category-chip:not(.active):hover{border-color:#087f73;color:#087f73;background:#eef9f6;}
+ .ui-v2 .workspace-catalog-label{padding:0;align-items:center;margin:1px 0 -2px;}
+ .ui-v2 .workspace-catalog-label h2{font-size:14px;font-weight:650;letter-spacing:0;text-transform:none;color:#344054;}
+ .ui-v2 .workspace-catalog-label>span{font-size:11px;color:#667085;}
+ .ui-v2 .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;align-content:start;padding:0 0 20px;}
+ .ui-v2 .product-card{border:1px solid #e1e6ec;border-radius:13px;background:#fff;box-shadow:0 1px 3px #10182804;overflow:hidden;transition:border-color .16s,box-shadow .16s,transform .16s;}
+ .ui-v2 .product-card:hover{border-color:#8bbeb1;box-shadow:0 7px 18px #172b3a0d;transform:translateY(-2px);}
+ .ui-v2 .product-image-wrap{height:132px;background:#f0f4f5;border-bottom:1px solid #e9edf1;}
+ .ui-v2 .product-image-wrap img{height:100%;width:100%;object-fit:contain;padding:13px;}
+ .ui-v2 .fallback-emoji{font-size:46px;filter:none;}
+ .ui-v2 .stock-tag{top:9px;left:9px;padding:3px 6px;border:1px solid #e0e9e4;border-radius:5px;background:#ffffffef;color:#36564a;font-size:9px;font-weight:600;max-width:calc(100% - 48px);}
+ .ui-v2 .stock-tag.low{color:#92400e;background:#fffaeb;border-color:#f5deb7;}
+ .ui-v2 .edit-btn-quick{opacity:1;top:8px;right:8px;width:30px;height:30px;background:#ffffffed;border:1px solid #dce3eb;color:#475467;border-radius:7px;box-shadow:none;}
+ .ui-v2 .product-info{padding:12px;gap:9px;}
+ .ui-v2 .product-title{color:#172b3a;font-size:13px;font-weight:650;line-height:1.45;margin-bottom:5px;letter-spacing:-.1px;}
+ .ui-v2 .product-retail-unit{font-size:10px;color:#526777;border:0;background:none;padding:0;}
+ .ui-v2 .product-dates{font-size:9px;gap:4px;flex-wrap:wrap;}
+ .ui-v2 .expiry-label{border-radius:4px;padding:2px 5px;font-size:9px;}
+ .ui-v2 .expiry-undated{color:#526777;background:#f2f4f7;}
+ .ui-v2 .expiry-soon{color:#92400e;background:#fff4df;}
+ .ui-v2 .expiry-expired{color:#b42318;background:#ffefec;}
+ .ui-v2 .product-bottom{gap:7px;align-items:center;}
+ .ui-v2 .product-main-price{font-size:17px;letter-spacing:-.4px;color:#172b3a;font-weight:700;font-variant-numeric:tabular-nums;}
+ .ui-v2 .btn-add-cart{width:36px;height:36px;min-width:36px;min-height:36px;border-radius:9px;background:#087f73;color:#fff;box-shadow:none;font-size:22px;}
+ .ui-v2 .btn-add-cart:hover{background:#06675e;}
+ .ui-v2 .workspace-empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd5df;border-radius:14px;padding:36px 20px;}
+ .ui-v2 .workspace-empty h3{font-size:20px;color:#172b3a;letter-spacing:-.4px;}
+ .ui-v2 .workspace-empty p{font-size:13px;color:#526777;}
+ .ui-v2 .workspace-empty-icon{background:#edf7f3;color:#087f73;border-radius:14px;}
+ .ui-v2 .cart-panel{background:#fff;border-left:1px solid #e0e6ed;box-shadow:none;overflow-y:auto;scrollbar-width:thin;}
+ .ui-v2 .cart-header{padding:22px 20px 15px;border-bottom:1px solid #e9edf1;background:#fff;gap:10px;flex-wrap:wrap;}
+ .ui-v2 .cart-title-row{gap:8px;flex-wrap:wrap;}
+ .ui-v2 .cart-title{font-size:20px;font-weight:650;letter-spacing:-.6px;}
+ .ui-v2 .cart-badge{font-size:10px;background:#edf6f3;color:#176757;padding:4px 7px;border-radius:6px;}
+ .ui-v2 .cart-sale-type-pill{display:none;}
+ .ui-v2 #btnClearCart{min-height:32px;padding:5px 9px!important;border:1px solid #ead2cf;color:#b42318!important;font-size:11px!important;border-radius:6px;}
+ .ui-cart-hint{font-size:11px;color:#667085;margin-top:5px;}
+ .ui-v2 .cart-items{padding:6px 18px;min-height:110px;flex:1;overflow-y:auto;}
+ .ui-v2 .cart-empty{padding:35px 12px;}
+ .ui-v2 .cart-empty svg{width:38px;height:38px;stroke:#718493;margin-bottom:10px;}
+ .ui-v2 .cart-item-row{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:14px 0;border-bottom:1px solid #edf0f4;align-items:start;}
+ .ui-v2 .cart-item-img{width:34px;height:34px;border-radius:8px;background:#f0f4f5;font-size:20px;}
+ .ui-v2 .cart-item-name{font-size:12px;font-weight:650;color:#172b3a;line-height:1.45;}
+ .ui-v2 .cart-item-rate{font-size:10px;color:#475467;line-height:1.6;}
+ .ui-v2 label.cart-item-rate{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0;}
+ .ui-v2 label.cart-item-rate input{font-size:12px;border:1px solid #d1dbe4;border-radius:6px;background:#fff;padding:5px 7px;min-height:31px;width:88px!important;}
+ .ui-v2 .cart-item-stepper{margin-top:6px;border:0;background:none;gap:6px;}
+ .ui-v2 .stepper-btn{width:30px;height:30px;min-width:30px;min-height:30px;background:#f5f7fa;border:1px solid #dce3eb;border-radius:6px;color:#344054;font-size:17px;}
+ .ui-v2 .stepper-qty{min-width:23px;text-align:center;font-size:12px;}
+ .ui-v2 .cart-item-total{font-size:13px;font-weight:650;color:#172b3a;font-variant-numeric:tabular-nums;}
+ .ui-v2 .btn-remove-item{height:28px;width:28px;border:0;color:#667085;border-radius:6px;font-size:18px;}
+ .ui-v2 .btn-remove-item:hover{background:#fff0ee;color:#b42318;}
+ .ui-v2 .cart-checkout-section{padding:16px 20px 20px;background:#fff;border-top:1px solid #e4e8ee;gap:13px;}
+ .ui-v2 .summary-lines{gap:8px;background:#f7f9fb;border:1px solid #e9edf1;border-radius:10px;padding:12px;}
+ .ui-v2 .summary-lines>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) 90px;align-items:end;gap:8px!important;margin-bottom:5px!important;}
+ .ui-v2 .summary-lines>div:first-child>label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:#475467;}
+ .ui-v2 #checkoutDiscountType,.ui-v2 #checkoutDiscountValue{min-height:32px;padding:5px 7px;border:1px solid #cbd5df;border-radius:6px;background:#fff;font-size:11px;width:100%!important;}
+ .ui-v2 #checkoutDiscountType{width:88px!important;}
+ .ui-v2 .summary-row{font-size:11px;color:#475467;}
+ .ui-v2 .summary-row span:last-child{color:#344054;font-weight:550;}
+ .ui-v2 .summary-row.total-row{padding-top:10px;border-top:1px solid #dce3eb;margin-top:3px;font-size:13px;color:#172b3a;}
+ .ui-v2 .summary-row .total-amount{font-size:23px;letter-spacing:-.7px;font-weight:750;color:#172b3a;font-variant-numeric:tabular-nums;}
+ .ui-v2 .workspace-payment-label{font-size:10px;font-weight:650;letter-spacing:.09em;color:#526777;}
+ .ui-v2 .payment-selector{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:7px;}
+ .ui-v2 .pay-btn{min-height:42px;display:flex;flex-direction:row;gap:5px;justify-content:center;border:1px solid #d1dbe4;border-radius:8px;background:#fff;color:#475467;font-size:11px;}
+ .ui-v2 .pay-btn>span{font-size:14px;}
+ .ui-v2 .pay-btn.active{background:#eaf7f3;color:#096451;border:1px solid #80baab;box-shadow:inset 0 0 0 1px #80baab;font-weight:650;}
+ .ui-v2 .tender-drawer{border:0;padding:0;background:none;gap:9px;}
+ .ui-v2 .quick-cash-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+ .ui-v2 .btn-quick-cash{font-size:10px;min-height:31px;border:1px solid #dce3eb;background:#f8fafc;border-radius:6px;color:#475467;padding:5px 2px;}
+ .ui-v2 .cash-calc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+ .ui-v2 .cash-input{min-height:40px;border:1px solid #cbd5df;background:#fff;border-radius:8px;font-size:14px;width:100%;padding:8px 10px;}
+ .ui-v2 .change-badge{font-size:11px;padding:0;background:none;color:#176757;}
+ .ui-v2 .credit-drawer{border:1px solid #f0deba;border-radius:9px;background:#fffbf1;padding:12px;}
+ .ui-v2 .btn-checkout{min-height:49px;border-radius:9px;background:#087f73;color:#fff;font-size:13px;letter-spacing:0;font-weight:650;box-shadow:0 3px 7px #087f7317;}
+ .ui-v2 .btn-checkout:hover:not(:disabled){background:#06675e;box-shadow:0 4px 12px #087f7320;transform:none;}
+ .ui-v2 .btn-checkout:disabled{background:#d9e2e7;color:#536575;opacity:1;}
+ .ui-v2 .btn-checkout[aria-busy=true]{background:#087f73;color:#fff;cursor:wait;}
+ .ui-v2 #recoverPendingSale{color:#92400e;background:#fff7e8;border:1px solid #efdbba;font-size:11px;min-height:37px;justify-content:center;}
+ .ui-checkout-feedback{font-size:12px;line-height:1.6;overflow-wrap:anywhere;border-radius:8px;}
+ .ui-checkout-feedback:empty{display:none;}
+ .ui-checkout-feedback[data-kind=error]{padding:10px;color:#b42318;background:#fff0ee;border:1px solid #f2ccc6;}
+ .ui-checkout-feedback[data-kind=success]{padding:10px;color:#17634b;background:#eefaf4;border:1px solid #cde8d9;}
+ .ui-checkout-feedback[data-kind=loading]{padding:8px;color:#475467;background:#f2f4f7;}
+ .ui-v2 .btn-nav{min-height:38px;padding:8px 12px;border:1px solid #d1dbe4;border-radius:8px;background:#fff;color:#344054;font-size:12px;font-weight:550;box-shadow:none;}
+ .ui-v2 .btn-nav:hover{background:#f4f8fa;border-color:#b8c7d2;}
+ .ui-v2 .btn-nav.primary,.ui-v2 .btn-modal-save{background:#087f73;color:#fff;border:1px solid #087f73;box-shadow:none;}
+ .ui-v2 .btn-nav.primary:hover,.ui-v2 .btn-modal-save:hover{background:#06675e;border-color:#06675e;}
+ .ui-v2 .modal-overlay{background:#0b1c2b73;backdrop-filter:blur(4px);padding:24px;align-items:center;justify-content:center;}
+ .ui-v2 .modal-window{border:1px solid #e1e6ed;border-radius:16px;box-shadow:0 30px 90px #06152530;max-height:calc(100dvh - 48px);overflow:hidden;background:#fff;}
+ .ui-v2 .modal-top{padding:19px 22px;background:#fff;border-bottom:1px solid #e4e8ee;gap:12px;}
+ .ui-v2 .modal-heading{font-size:18px;font-weight:650;letter-spacing:-.5px;color:#172b3a;}
+ .ui-v2 .btn-close-modal{width:36px;height:36px;min-width:36px;min-height:36px;border:1px solid #dce3eb;border-radius:8px;background:#fff;color:#475467;font-size:21px;}
+ .ui-v2 .modal-content{padding:22px;background:#fff;overflow:auto;}
+ .ui-v2 .modal-actions{padding:16px 22px;border-top:1px solid #e4e8ee;background:#fbfcfd;gap:10px;flex-wrap:wrap;}
+ .ui-v2 .btn-modal-save,.ui-v2 .btn-modal-cancel,.ui-v2 .btn-danger{min-height:42px;border-radius:8px;padding:10px 16px;font-size:12px;font-weight:600;}
+ .ui-v2 .btn-modal-cancel{border:1px solid #cbd5df;background:#fff;color:#344054;}
+ .ui-v2 .btn-danger{color:#b42318;border:1px solid #edc9c3;background:#fff3f1;}
+ .ui-v2 .form-grid{gap:18px;}
+ .ui-v2 .form-label{font-size:12px;color:#344054;font-weight:600;line-height:1.5;letter-spacing:0;}
+ .ui-v2 .form-input,.ui-v2 .form-select,.ui-v2 .form-textarea{min-height:43px;border:1px solid #cbd5df;border-radius:8px;background:#fff;padding:10px 12px;font-size:13px;line-height:1.5;}
+ .ui-v2 .form-textarea{resize:vertical;}
+ .ui-v2 .form-hint,.ui-v2 .return-muted{color:#526777;font-size:12px;line-height:1.65;}
+ .ui-v2 .form-group.full h4{color:#172b3a;}
+ .ui-v2 .metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0;}
+ .ui-v2 .metric-card{background:#f8fafc;border:1px solid #e0e7ee;border-radius:11px;padding:16px;box-shadow:none;}
+ .ui-v2 .metric-label{display:block;color:#475467;font-size:11px;font-weight:550;letter-spacing:0;text-transform:none;margin-bottom:8px;}
+ .ui-v2 .metric-val{display:block;font-size:24px;font-weight:650;letter-spacing:-.8px;line-height:1.3;color:#172b3a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ .ui-v2 .custom-table{width:100%;font-size:12px;border-collapse:separate;border-spacing:0;}
+ .ui-v2 .custom-table th{font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;padding:12px;background:#f4f7fa;color:#526777;border-bottom:1px solid #dce3eb;white-space:nowrap;}
+ .ui-v2 .custom-table td{padding:13px 12px;border-bottom:1px solid #e9edf1;color:#344054;vertical-align:middle;}
+ .ui-v2 .custom-table tbody tr:hover{background:#f8fbfd;}
+ .ui-v2 .custom-table button{min-height:34px;white-space:nowrap;}
+ .ui-v2 .fast-view-status{padding:10px 12px;border-radius:9px;background:#f0f7f5;color:#295e53;border:1px solid #d5e7df;font-size:11px;}
+ .ui-v2 .fast-view-status.is-error{background:#fff1ef;border-color:#f0cdc7;color:#9e291c;}
+ .ui-v2 #checkoutDiscountError:not(:empty),.ui-v2 #restOrderError:not(:empty),.ui-v2 #restPayError:not(:empty),.ui-v2 #loginError:not(:empty),.ui-v2 #passwordChangeMessage:not(:empty){padding:10px 12px;background:#fff1ef;border:1px solid #f0cdc7;color:#a12b20;border-radius:8px;}
+ .ui-v2 #restaurantWorkspace{background:#f5f7fa;padding:28px;}
+ .ui-v2 .rest-heading{align-items:center;margin-bottom:23px;}
+ .ui-v2 .rest-heading h1{font-size:31px;letter-spacing:-1px;color:#172b3a;font-weight:650;}
+ .ui-v2 .rest-heading p{font-size:13px;color:#475467;}
+ .ui-v2 .rest-tabs{gap:9px;}
+ .ui-v2 .rest-tabs .btn-nav[aria-selected=true]{background:#172f3e;color:white;border-color:#172f3e;}
+ .ui-v2 .rest-grid{grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:17px;}
+ .ui-v2 .rest-card{background:#fff;border:1px solid #dce4ec;border-radius:13px;padding:20px;box-shadow:0 2px 4px #10182804;}
+ .ui-v2 .rest-card h3{font-size:17px;font-weight:650;letter-spacing:-.3px;color:#172b3a;margin:12px 0 8px;}
+ .ui-v2 .rest-card p{font-size:12px;line-height:1.7;color:#526777;}
+ .ui-v2 .rest-card>strong{display:block;font-size:23px;font-weight:650;letter-spacing:-.6px;color:#172b3a;margin-top:10px;}
+ .ui-v2 .rest-card .rest-tabs{border-top:1px solid #edf0f4;padding-top:13px;margin:15px 0 0;gap:7px;}
+ .ui-v2 .rest-card .btn-nav{min-height:36px;font-size:11px;padding:7px 10px;}
+ .ui-v2 .rest-status{border-radius:6px;padding:4px 8px;font-size:10px;letter-spacing:.02em;background:#eef2f6;color:#344054;}
+ .ui-v2 .rest-status[data-status=Open]{background:#edf2f8;color:#344c6e;}
+ .ui-v2 .rest-status[data-status=Preparing]{background:#fff3db;color:#8b4a0b;}
+ .ui-v2 .rest-status[data-status=Ready],.ui-v2 .rest-status[data-status=Available]{background:#e8f7ef;color:#17634b;}
+ .ui-v2 .rest-status[data-status=Served]{background:#f1edff;color:#5d4194;}
+ .ui-v2 .rest-status[data-status=Paid]{background:#e7f6f3;color:#116355;}
+ .ui-v2 .rest-status[data-status=Cancelled]{background:#fff0ee;color:#a52a20;}
+ .ui-v2 .rest-status[data-status=Occupied]{background:#fff4e2;color:#8b4a0b;}
+ .ui-v2 .rest-line{gap:12px;border-color:#e4e8ee;padding:15px 0;}
+ .ui-v2 dialog.return-dialog,.ui-v2 dialog.stock-dialog,.ui-v2 #returnsDialog,.ui-v2 #stockDialog{border:1px solid #dce3eb;border-radius:16px;box-shadow:0 25px 80px #10182830;color:#172b3a;}
+ .ui-v2 dialog::backdrop{background:#0b1c2b73;backdrop-filter:blur(4px);}
+ .ui-v2 .password-panel{background:#f7fafb;border:1px solid #dce6e9;border-radius:12px;}
+ .ui-v2 .login-overlay{background:#f7f9fc;grid-template-columns:minmax(420px,46%) minmax(0,1fr);padding:0;}
+ .ui-v2 .workspace-login-story{background:radial-gradient(ellipse at 0 100%,#205664 0,transparent 65%),#112b3b;color:#fff;padding:54px;min-height:100dvh;}
+ .ui-v2 .workspace-login-story:after{border-color:#82cfc02e;box-shadow:0 0 0 65px #7fd2be07,0 0 0 130px #7fd2be04;bottom:95px;right:-180px;}
+ .ui-v2 .login-platform-brand.neutral-shopping-logo{border-radius:19px;border-color:#91ddd430;background:#ffffff08;color:#a0eadb;width:70px;height:70px;}
+ .ui-v2 .login-story-copy h1{font-size:clamp(38px,4vw,61px);font-weight:550;line-height:1.16;letter-spacing:-2px;}
+ .ui-v2 .login-story-copy h1 span{color:#80dac7;}
+ .ui-v2 .login-story-copy .workspace-eyebrow{color:#aed9d2;font-size:10px;letter-spacing:.14em;}
+ .ui-v2 .login-story-copy p{color:#c3d6df;font-size:14px;line-height:1.9;}
+ .ui-v2 .login-story-footer{color:#b6cdd8;font-size:11px;gap:18px;line-height:1.7;}
+ .ui-v2 .login-card{width:min(400px,calc(100% - 80px));padding:0;background:none;border:0;box-shadow:none;}
+ .ui-v2 .login-logo.neutral-shopping-logo{background:#e8f5f0;border:1px solid #cfe7de;color:#087f73;border-radius:15px;width:57px;height:57px;}
+ .ui-v2 .login-welcome{font-size:31px;font-weight:650;letter-spacing:-1px;margin-top:22px;color:#172b3a;}
+ .ui-v2 .login-card>p{color:#526777!important;font-size:13px;margin:12px 0 28px!important;}
+ .ui-v2 .login-card .form-label{font-size:12px;}
+ .ui-v2 .login-card .form-input{background:#fff;min-height:48px;border:1px solid #cbd5df;font-size:14px;border-radius:9px;}
+ .ui-v2 .login-card .btn-modal-save{width:100%;min-height:48px;font-size:14px;border-radius:9px;}
+ .ui-v2 .login-card button[type=submit]{background:#087f73;color:#fff;border:1px solid #087f73;border-radius:9px;min-height:48px;font-size:14px;}
+ .ui-v2 .mobile-tabs{background:#fff;border-top:1px solid #dce3eb;padding:9px 14px calc(9px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -3px 18px #10182808;}
+ .ui-v2 .mobile-tabs button{border:1px solid #dce3eb;background:#fff;color:#475467;border-radius:10px;font-size:13px;font-weight:600;min-height:46px;}
+ .ui-v2 .mobile-tabs button[aria-pressed=true]{background:#e7f6f1;border-color:#b9dace;color:#116355;}
+ .ui-v2 #mobileBillSummary{font-size:10px;color:#475467;}
+ .ui-command-dialog{width:min(560px,calc(100% - 28px));max-height:min(680px,85dvh);margin:10dvh auto auto;padding:0;border:1px solid #dce3eb;border-radius:16px;box-shadow:0 30px 90px #06152530;background:#fff;color:#172b3a;overflow:hidden;}
+ .ui-command-header{padding:18px 20px;border-bottom:1px solid #e4e8ee;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+ .ui-command-header h2{font-size:17px;font-weight:650;letter-spacing:-.3px;}
+ .ui-command-input{display:block;width:calc(100% - 32px);margin:16px;min-height:46px;border:1px solid #cbd5df;border-radius:9px;padding:11px 13px;font-size:14px;}
+ .ui-command-list{padding:0 10px 10px;max-height:45dvh;overflow:auto;}
+ .ui-command-list button{display:flex;width:100%;padding:12px 13px;gap:12px;align-items:center;justify-content:space-between;border:1px solid transparent;border-radius:9px;min-height:46px;color:#344054;background:#fff;text-align:left;font-size:13px;}
+ .ui-command-list button:hover,.ui-command-list button:focus-visible{background:#edf8f4;color:#096451;border-color:#c8e5da;outline:0;}
+ .ui-command-list small{color:#667085;font-size:10px;}
+ .ui-command-footer{padding:12px 20px;background:#f8fafc;border-top:1px solid #e4e8ee;font-size:11px;color:#526777;}
+ .ui-command-empty{padding:18px;color:#526777;font-size:13px;}
+}
+@media screen and (max-width:1200px) and (min-width:761px){
+ .ui-v2 .app-layout{grid-template-columns:80px minmax(0,1fr) 330px;}body.ui-v2.business-restaurant .app-layout{grid-template-columns:80px minmax(0,1fr);}
+ .ui-v2 .workspace-nav{padding:20px 7px 13px;gap:15px;}.ui-v2 .workspace-logo.neutral-shopping-logo{margin-left:7px;width:45px;height:45px;}.ui-brand-caption{display:none;}
+ .ui-v2 .workspace-nav .btn-nav,.ui-v2 .workspace-sell{flex-direction:column;gap:5px;justify-content:center;text-align:center;padding:9px 3px;font-size:9px;min-height:60px;}
+ .ui-v2 .workspace-account .user-pill{flex-direction:column;gap:6px;}.ui-v2 .workspace-account .user-details{display:none;}.ui-v2 .workspace-account .btn-switch-user{min-height:30px;}
+ .ui-v2 .topbar{padding:14px 18px;}.ui-v2 .workspace-date{display:none;}.ui-v2 .catalog-body{padding:20px;}.ui-v2 .workspace-heading h1{font-size:26px;}.ui-v2 .workspace-shortcut{display:none;}
+ .ui-v2 .products-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;}.ui-v2 .workspace-insight{padding:11px 9px;gap:7px;}.ui-v2 .workspace-insight small{font-size:9px;}.ui-v2 .insight-icon{width:26px;height:26px;flex-basis:26px;}
+ .ui-v2 .cart-header{padding:20px 17px 14px;}.ui-v2 .cart-checkout-section{padding:14px 17px 18px;}.ui-v2 .workspace-header-meta{gap:8px;}.ui-command-trigger>span{display:none;}
+}
+@media screen and (max-width:760px){
+ .ui-v2 .app-layout,body.ui-v2.business-restaurant .app-layout{display:block;height:100dvh;padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+ body.ui-v2.business-restaurant .app-layout{padding-bottom:0;}
+ .ui-v2 .catalog-panel{height:100%;}.ui-v2 .topbar{padding:11px 14px;min-height:72px;gap:9px;flex-wrap:nowrap;}
+ .ui-v2 #headerStoreName{max-width:170px;font-size:14px;}.ui-v2 .brand-subtitle{max-width:170px;font-size:10px;}.ui-v2 .store-badge{font-size:9px;padding:2px 5px;}.ui-v2 .brand-title{gap:5px;}
+ .ui-v2 .workspace-header-meta{gap:7px;margin-left:auto;}.ui-v2 .workspace-date,.ui-v2 #workspaceConnection{display:none;}
+ .ui-command-trigger{min-width:40px;min-height:40px;padding:8px;font-size:13px;}.ui-command-trigger>span,.ui-command-trigger kbd{display:none;}
+ .ui-v2 .mobile-menu-button{min-width:44px;min-height:40px;border:1px solid #d1dbe4;border-radius:8px;background:#fff;color:#344054;padding:8px 9px;font-size:12px;}
+ .ui-v2 .workspace-nav{padding:22px 16px 16px;width:260px;bottom:calc(70px + env(safe-area-inset-bottom));background:#122332;gap:22px;}.ui-v2.business-restaurant .workspace-nav{bottom:0;}
+ .ui-v2 .workspace-logo.neutral-shopping-logo{margin-left:10px;align-self:flex-start;}.ui-v2 .workspace-menu-close{color:#d4e0e9;border:1px solid #ffffff30;border-radius:7px;min-height:36px;}
+ .ui-v2 .workspace-nav .btn-nav,.ui-v2 .workspace-sell{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:10px 13px;font-size:13px;}
+ .ui-v2 .workspace-nav .topbar-actions{gap:5px;}.ui-v2 .workspace-account .user-pill{flex-direction:row;}.ui-v2 .workspace-account .user-details{display:flex;}
+ .ui-v2 .catalog-body{padding:18px 14px;gap:15px;}.ui-v2 .workspace-heading h1{font-size:26px;}.ui-v2 .workspace-heading p{font-size:12px;}.ui-v2 .workspace-shortcut{display:none;}
+ .ui-v2 .workspace-insights{gap:7px;}.ui-v2 .workspace-insight{padding:10px 8px;gap:0;flex-direction:column;align-items:flex-start;}.ui-v2 .insight-icon{display:none;}.ui-v2 .workspace-insight small{font-size:10px;}.ui-v2 .workspace-insight strong{font-size:21px;}
+ .ui-v2 .search-input{height:48px;font-size:16px;padding-right:72px;}.ui-v2 .scanner-badge{font-size:8px;right:10px;}.ui-v2 .categories-bar{min-height:46px;gap:7px;}.ui-v2 .category-chip{min-height:42px;padding:11px 14px;font-size:12px;}
+ .ui-v2 .expiry-filter-row select{min-height:42px;font-size:12px;}.ui-v2 .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.ui-v2 .product-image-wrap{height:121px;}.ui-v2 .product-info{padding:11px;}.ui-v2 .product-title{font-size:13px;}.ui-v2 .product-main-price{font-size:16px;}.ui-v2 .btn-add-cart{width:40px;height:40px;min-width:40px;min-height:40px;}
+ .ui-v2 .edit-btn-quick{width:36px;height:36px;}.ui-v2 .stock-tag{max-width:calc(100% - 53px);font-size:8px;}
+ .ui-v2 .cart-panel{height:100%;}.ui-v2 .cart-header{padding:19px 17px 14px;}.ui-v2 .cart-items{padding:5px 17px;flex:none;min-height:115px;overflow:visible;}.ui-v2 .cart-item-row{grid-template-columns:34px minmax(0,1fr) auto;gap:9px;}.ui-v2 .cart-checkout-section{margin-top:auto;padding:16px 17px 20px;}
+ .ui-v2 .stepper-btn,.ui-v2 .btn-remove-item{min-width:40px;min-height:40px;}.ui-v2 .cart-item-stepper{gap:5px;}.ui-v2 label.cart-item-rate input{min-height:40px;font-size:16px;}.ui-v2 .pay-btn,.ui-v2 .btn-quick-cash{min-height:44px;}.ui-v2 .cash-input{min-height:46px;font-size:16px;}.ui-v2 .btn-checkout{min-height:52px;font-size:14px;}
+ .ui-v2 .modal-overlay{padding:12px;}.ui-v2 .modal-window{border-radius:13px;max-height:calc(100dvh - 24px);}.ui-v2 .modal-top{padding:15px;}.ui-v2 .modal-heading{font-size:17px;}.ui-v2 .modal-content{padding:16px;}.ui-v2 .modal-actions{padding:13px 16px;}
+ .ui-v2 .form-input,.ui-v2 .form-select,.ui-v2 .form-textarea{font-size:16px;min-height:46px;}.ui-v2 .form-label{font-size:12px;}.ui-v2 .btn-nav,.ui-v2 .btn-modal-save,.ui-v2 .btn-modal-cancel,.ui-v2 .btn-danger{min-height:44px;}.ui-v2 .btn-close-modal{min-width:42px;min-height:42px;}
+ .ui-v2 .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}.ui-v2 .metric-card{padding:13px;}.ui-v2 .metric-val{font-size:20px;}.ui-v2 .custom-table{min-width:580px;}.ui-v2 .custom-table td{font-size:12px;}
+ .ui-v2 #restaurantWorkspace{padding:20px 15px;}.ui-v2 .rest-heading{gap:15px;align-items:flex-start;}.ui-v2 .rest-heading h1{font-size:28px;}.ui-v2 .rest-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}.ui-v2 .rest-card{padding:17px;}.ui-v2 .rest-card .btn-nav{min-height:42px;font-size:12px;}.ui-v2 .rest-tabs{gap:8px;}.ui-v2 .rest-line{grid-template-columns:minmax(100px,1fr) 74px auto;}
+ .ui-v2 .login-overlay{grid-template-columns:1fr;padding:24px 18px;background:#f4f7fa;}.ui-v2 .workspace-login-story{display:none;}.ui-v2 .login-card{width:min(420px,100%);padding:30px 24px;background:#fff;border:1px solid #dde5ed;box-shadow:0 12px 45px #142d3e08;border-radius:17px;}.ui-v2 .login-welcome{font-size:29px;}.ui-v2 .login-card .form-input{font-size:16px;}
+}
+@media screen and (max-width:500px){.ui-v2 .form-grid{grid-template-columns:1fr;}.ui-v2 .rest-grid{grid-template-columns:1fr;}.ui-v2 .rest-heading{flex-direction:column;align-items:stretch;}.ui-v2 .rest-heading .btn-nav{justify-content:center;}.ui-v2 .rest-tabs>input,.ui-v2 .rest-tabs>select{flex-basis:100%;}.ui-v2 .workspace-catalog-label h2{font-size:13px;}}
+@media screen and (max-height:700px) and (min-width:761px){.ui-v2 .cart-items{flex:none;min-height:100px;overflow:visible;}.ui-v2 .cart-checkout-section{margin-top:auto;}.ui-v2 .cart-panel{overflow:auto;}.ui-v2 .cart-header{padding-top:15px;padding-bottom:12px;}}
+@media (prefers-reduced-motion:reduce){.ui-v2 *,.ui-v2 *:before,.ui-v2 *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}}
+@media print{.skip-link,.ui-command-dialog,.ui-command-trigger,.ui-brand-caption,.ui-checkout-feedback{display:none!important;}}
 
+</style>
+<style>@media screen{.ui-form-feedback:empty{display:none}.ui-form-feedback:not(:empty){padding:11px 13px;margin-bottom:16px;background:#fff0ee;color:#a12b20;border:1px solid #efcdc6;border-radius:8px;font-size:12px;line-height:1.6}}@media screen and (max-width:760px){.ui-v2 .stepper-btn,.ui-v2 .btn-remove-item,.ui-v2 .edit-btn-quick,.ui-v2 .btn-add-cart{min-width:44px;min-height:44px}.ui-v2 .ui-command-trigger,.ui-v2 .mobile-menu-button{min-height:44px}.ui-v2 .stock-tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}</style>
+</head>
+<body class="mode-retail ui-v2">
+
+  <a class="skip-link" href="#mainWorkspace">Skip to workspace</a>
   <button type="button" class="workspace-scrim" id="workspaceScrim" aria-label="Close navigation"></button>
   <div class="app-layout">
     <aside class="workspace-nav" aria-label="Main navigation">
       <div class="workspace-logo neutral-shopping-logo" role="img" aria-label="Shopping POS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg></div>
+      <div class="ui-brand-caption">Shop workspace</div>
       <button type="button" id="closeWorkspaceMenu" class="workspace-menu-close" aria-label="Close navigation">Close ×</button>
       <nav id="workspaceNavigation" aria-label="Shop tools"><button type="button" class="workspace-sell nav-active" id="workspaceSell" aria-current="page"><span class="nav-icon">▦</span><span>Sell</span></button></nav>
       <div class="workspace-account" id="workspaceAccount"></div>
     </aside>
     <!-- Left Catalog Panel -->
-    <main class="catalog-panel">
+    <main class="catalog-panel" id="mainWorkspace" tabindex="-1">
       <!-- Top Navigation -->
       <header class="topbar">
         <div class="brand-section" id="headerBrandSection">
@@ -1887,11 +2177,11 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
             <button class="btn-switch-user" id="btnSwitchUser" title="Lock Register / Switch Shift">Lock</button>
           </div>
         </div>
-        <div class="workspace-header-meta"><span class="workspace-date" id="workspaceDate"></span><div id="workspaceConnection"></div></div>
+        <div class="workspace-header-meta"><button class="ui-command-trigger" id="openQuickNavigation" type="button" title="Quick navigation (Ctrl+K)" aria-label="Quick navigation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Navigate</span><kbd>Ctrl K</kbd></button><span class="workspace-date" id="workspaceDate"></span><div id="workspaceConnection"></div></div>
       </header>
 
       <section id="restaurantWorkspace" aria-label="Restaurant workspace">
-        <div class="rest-heading"><div><span class="workspace-eyebrow">RESTAURANT WORKSPACE</span><h1>Service, made simple.</h1><p>Menu, tables, kitchen tickets and bills in one place.</p></div><button class="btn-nav primary" id="restNew">+ New order</button></div>
+        <div class="rest-heading"><div><span class="workspace-eyebrow">RESTAURANT WORKSPACE</span><h1>Your service, at a glance.</h1><p>Keep orders moving, from the first item to the final bill.</p></div><button class="btn-nav primary" id="restNew">+ New order</button></div>
         <div class="rest-tabs"><button class="btn-nav" id="restOrdersTab">Orders</button><button class="btn-nav" id="restMenuTab">Menu</button><button class="btn-nav" id="restTablesTab">Tables</button><button class="btn-nav" id="restKitchenTab">Kitchen</button><button class="btn-nav" id="restRefresh">Refresh</button><button class="btn-nav" id="restRecover" hidden>Recover pending action</button></div>
         <p class="form-hint" id="restMessage" role="status"></p>
         <div id="restOrdersView">
@@ -1906,11 +2196,11 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       <!-- Catalog Main Area -->
       <div class="catalog-body">
         <section class="workspace-heading" aria-label="Sales overview">
-          <div><span class="workspace-eyebrow">YOUR DAILY WORKSPACE</span><h1>Sales counter<span class="heading-dot">.</span></h1><p>Find a product. Build a bill. Keep things moving.</p></div>
-          <div class="workspace-shortcut">SCAN <kbd>↵ Enter</kbd></div>
+          <div><span class="workspace-eyebrow">POINT OF SALE</span><h1>Let’s make a sale<span class="heading-dot">.</span></h1><p>Search or scan an item, review the order, then collect payment.</p></div>
+          <div class="workspace-shortcut">Search <kbd>/</kbd> or <kbd>F2</kbd></div>
         </section>
         <section class="workspace-insights" aria-label="Catalog overview">
-          <div class="workspace-insight"><span class="insight-icon">▦</span><div><small>In your catalog</small><strong id="workspaceProductCount">—</strong></div></div>
+          <div class="workspace-insight"><span class="insight-icon">▦</span><div><small>Active products</small><strong id="workspaceProductCount">—</strong></div></div>
           <div class="workspace-insight"><span class="insight-icon amber">↘</span><div><small>Running low</small><strong id="workspaceLowCount">—</strong></div></div>
           <div class="workspace-insight"><span class="insight-icon purple">◷</span><div><small>Expiring in 30 days</small><strong id="workspaceExpiryCount">—</strong></div></div>
         </section>
@@ -1927,7 +2217,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         <!-- Categories Bar -->
         <div class="categories-bar" id="categoriesBar"></div>
 
-        <div class="workspace-catalog-label"><h2>Product collection</h2><span id="workspaceResultCount" aria-live="polite">Ready to browse</span></div>
+        <div class="workspace-catalog-label"><h2>Your products</h2><span id="workspaceResultCount" aria-live="polite">Ready to browse</span></div>
         <!-- Product Cards Grid -->
         <div class="products-grid" id="productsGrid"></div>
       </div>
@@ -1938,15 +2228,16 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       <!-- Cart Header -->
       <div class="cart-header">
         <div class="cart-title-row">
-          <h2 class="cart-title">Current order<span class="heading-dot">.</span></h2>
+          <h2 class="cart-title">Current order</h2>
           <span class="cart-badge" id="cartBadgeCount">0 items</span>
           <span class="cart-sale-type-pill retail" id="cartSaleTypePill">Retail</span>
         </div>
         <div style="display: flex; gap: 4px;">
-          <button class="btn-nav" style="padding: 4px 8px; font-size: 11px; color: var(--danger);" id="btnClearCart">Clear</button>
+          <button class="btn-nav" style="padding: 4px 8px; font-size: 11px; color: var(--danger);" id="btnClearCart">Clear order</button>
         </div>
       </div>
 
+      <p class="ui-cart-hint" style="padding:0 20px 10px">Review quantities and prices before payment.</p>
       <!-- Cart Items List -->
       <div class="cart-items" id="cartItemsList">
         <div class="cart-empty">
@@ -1975,7 +2266,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           </div>
           <div class="summary-row total-row">
             <span>Total Payable</span>
-            <span class="total-amount" id="summaryTotal">Rs. 0.00</span>
+            <span class="total-amount" id="summaryTotal" aria-live="polite" aria-atomic="true">Rs. 0.00</span>
           </div>
         </div>
 
@@ -1985,7 +2276,6 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           <div class="payment-selector">
             <button class="pay-btn active" data-method="Cash"><span>💵</span> Cash</button>
             <button class="pay-btn" data-method="Card"><span>💳</span> Card</button>
-            <button class="pay-btn" data-method="Digital"><span>📱</span> Raast</button>
             <button class="pay-btn" data-method="Credit"><span>🧾</span> Khata</button>
           </div>
         </div>
@@ -1994,12 +2284,12 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         <div class="tender-drawer show" id="cashTenderDrawer">
           <div class="quick-cash-row">
             <button class="btn-quick-cash" onclick="quickCash('exact')">Exact</button>
-            <button class="btn-quick-cash" onclick="quickCash(500)">+Rs. 500</button>
-            <button class="btn-quick-cash" onclick="quickCash(1000)">+Rs. 1000</button>
-            <button class="btn-quick-cash" onclick="quickCash(5000)">+Rs. 5000</button>
+            <button class="btn-quick-cash" onclick="quickCash(500)">+500</button>
+            <button class="btn-quick-cash" onclick="quickCash(1000)">+1,000</button>
+            <button class="btn-quick-cash" onclick="quickCash(5000)">+5,000</button>
           </div>
           <div class="cash-calc-row">
-            <input class="cash-input" id="cashTenderedInput" type="number" step="10" placeholder="Cash Received (Rs.)" />
+            <input class="cash-input" id="cashTenderedInput" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Cash amount received" placeholder="Cash amount received" />
             <div class="change-badge" id="changeReturnBadge">Change: Rs. 0.00</div>
           </div>
         </div>
@@ -2012,7 +2302,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           <input class="credit-input" id="creditCustPhone" hidden placeholder="Phone Number (e.g. 03001234567)" />
         </div>
 
-        <!-- Checkout Action Button -->
+        <p class="ui-checkout-feedback" id="checkoutFeedback" role="status" aria-live="polite"></p>
+      <!-- Checkout Action Button -->
         <button class="btn-checkout" id="btnCheckout" disabled>
           <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
           <span id="checkoutBtnLabel">Complete Sale · Rs. 0.00</span>
@@ -2035,6 +2326,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       </div>
       <div class="modal-content">
         <form id="storeSettingsForm">
+          <p class="ui-form-feedback" id="settingsFormError" role="alert"></p>
           <div class="form-grid">
             <div class="form-group full">
               <label class="form-label">Store Name (Shown on POS & Receipts) *</label>
@@ -2182,6 +2474,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       </div>
       <div class="modal-content">
         <form id="productForm">
+          <p class="ui-form-feedback" id="productFormError" role="alert"></p>
           <input type="hidden" id="prodEditId" />
           <div class="form-grid">
             <div class="form-group full">
@@ -2449,10 +2742,16 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     </form>
   </div></div></div>
 
+<dialog class="ui-command-dialog" id="quickNavigation" aria-labelledby="quickNavigationTitle">
+ <div class="ui-command-header"><h2 id="quickNavigationTitle">Go to…</h2><button class="btn-close-modal" type="button" id="closeQuickNavigation" aria-label="Close quick navigation">×</button></div>
+ <input class="ui-command-input" id="quickNavigationSearch" type="search" placeholder="Search screens and actions" aria-label="Search screens and actions" autocomplete="off">
+ <div class="ui-command-list" id="quickNavigationResults" role="group" aria-label="Available actions"></div>
+ <div class="ui-command-footer">↑ ↓ to move · Enter to open · Escape to close</div>
+</dialog>
   <div class="login-overlay" id="loginOverlay" style="display:grid">
     <section class="workspace-login-story" aria-label="Welcome to your POS">
       <div class="login-platform-brand neutral-shopping-logo" role="img" aria-label="Shopping POS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg></div>
-      <div class="login-story-copy"><span class="workspace-eyebrow">LESS FRICTION. MORE BUSINESS.</span><h1>A better day<br>at the counter<span>.</span></h1><p>Your products, your customers, your shop.<br>Everything you need to keep business moving.</p></div>
+      <div class="login-story-copy"><span class="workspace-eyebrow">A CLEARER WAY TO WORK</span><h1>Your business,<br>in good order<span>.</span></h1><p>From the first order to the last receipt.<br>A focused workspace for your shop or restaurant.</p></div>
       <div class="login-story-footer"><span>Simple. Organized. Connected.</span><span>One connected workspace ↗</span></div>
     </section>
     <div class="login-card">
@@ -2561,7 +2860,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('stockDialog')?.close();
       invalidateApiCache();Object.keys(resourceSignatures).forEach(key=>delete resourceSignatures[key]);
       salesArchive={rows:[],page:1,total:0,from:'',to:'',receipt:'',loaded:false,token:''};archiveReport=null;document.getElementById('salesHistoryFilters').reset();document.getElementById('salesTableBody').replaceChildren();
-      window.resetRestaurant?.();window.resetShopExpenses?.();
+      window.resetRestaurant?.();window.resetShopExpenses?.();window.checkoutFeedback?.('');window.setCheckoutBusy?.(false);
       authToken=''; writeSession('pos_access_token',null);
       currentUser={name:'Not signed in',role:'Guest',id:null};
       products=[]; staffList=[]; creditRecords=[]; customers=[]; salesHistory=[]; cart.clear(); resetCheckoutDiscount();
@@ -2762,7 +3061,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('btnOpenSettings').style.display = isAdmin ? 'inline-flex' : 'none';
       document.getElementById('btnOpenStaff').style.display = isAdmin ? 'inline-flex' : 'none';
       document.getElementById('btnOpenAddProduct').style.display=isAdmin?'inline-flex':'none';
-      window.applyBusinessMode?.();
+      window.applyBusinessMode?.();window.refreshWorkspaceUI?.();
     }
 
     /* Category Rendering */
@@ -2828,10 +3127,10 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('btnOpenStock').style.display=isAdmin?'inline-flex':'none';
 
         return `
-          <div class="product-card" tabindex="0" aria-label="Add ${esc(p.name)} to order" onclick="addToCart(${p.id})" onkeydown="if(event.target===this && (event.key==='Enter' || event.key===' ')){event.preventDefault();addToCart(${p.id});}">
+          <div class="product-card" role="button" tabindex="0" aria-label="Add ${esc(p.name)} to order" onclick="addToCart(${p.id})" onkeydown="if(event.target===this && (event.key==='Enter' || event.key===' ')){event.preventDefault();addToCart(${p.id});}">
             <div class="product-image-wrap">
               ${p.image 
-                ? `<img src="${esc(/^https?:\/\//i.test(p.image || '') ? p.image : '')}" alt="${esc(p.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                ? `<img loading="lazy" decoding="async" src="${esc(/^https?:\/\//i.test(p.image || '') ? p.image : '')}" alt="${esc(p.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                    <div class="fallback-emoji" style="display:none;">${p.emoji || '🛍️'}</div>`
                 : `<div class="fallback-emoji">${p.emoji || '🛍️'}</div>`
               }
@@ -2840,7 +3139,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
               </span>
               
               ${isAdmin ? `
-                <button class="edit-btn-quick" onclick="event.stopPropagation(); editProductModal(${p.id})" title="Edit Product">
+                <button class="edit-btn-quick" onclick="event.stopPropagation(); editProductModal(${p.id})" aria-label="Edit ${esc(p.name)}" title="Edit product">
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 </button>
               ` : ''}
@@ -2871,6 +3170,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 
     /* Cart Management */
     function addToCart(prodId) {
+      if(checkingOut)return;
       const prod = products.find(x => x.id === prodId);
       if (!prod) return;
       if(expiryState(prod).kind==='expired') { showToast('This product has expired and cannot be sold');return; }
@@ -2917,6 +3217,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     }
 
     function changeCartQty(cartKey, delta) {
+      if(checkingOut)return;
       const item = cart.get(cartKey);
       if (!item) return;
 
@@ -2944,11 +3245,13 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     }
 
     function removeCartItem(cartKey) {
+      if(checkingOut)return;
       cart.delete(cartKey);
       renderCart();
     }
 
     function clearCart() {
+      if(checkingOut)return;
       if (!cart.size) return;
       if (confirm('Clear current order?')) {
         cart.clear(); resetCheckoutDiscount();
@@ -3011,7 +3314,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
             </div>
             <div class="cart-item-end">
               <span class="cart-item-total">${formatMoney(item.price * item.qty)}</span>
-              <button class="btn-remove-item" onclick="removeCartItem('${item.cartKey}')">×</button>
+              <button class="btn-remove-item" aria-label="Remove ${esc(item.name)}" onclick="removeCartItem('${item.cartKey}')">×</button>
             </div>
           </div>
         `).join('');
@@ -3041,9 +3344,10 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     }
 
     function quickCash(val) {
+      if(checkingOut)return;
       const total = getCurrentGrandTotal();
       const input = document.getElementById('cashTenderedInput');
-      if (val === 'exact') input.value = Math.ceil(total);
+      if (val === 'exact') input.value = total.toFixed(2);
       else input.value = (parseFloat(input.value) || 0) + Number(val);
       updateChangeCalculator();
     }
@@ -3092,7 +3396,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       let pending;
       try { pending=JSON.parse(readSession(`pos_pending_sale_${currentUser.id}`)||'null'); } catch { pending=null; }
       if(!items.length && !pending) return;
-      checkingOut=true; const button=document.getElementById('btnCheckout'); button.disabled=true;
+      checkingOut=true; const button=document.getElementById('btnCheckout'); button.disabled=true;window.setCheckoutBusy?.(true);window.checkoutFeedback?.('Saving sale. Please wait…','loading');
       try {
         let body=pending;
         if(body) {
@@ -3121,12 +3425,12 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         writeSession(`pos_pending_sale_${currentUser.id}`, null); cart.clear(); resetCheckoutDiscount();
         document.getElementById('cashTenderedInput').value=''; renderCart();
         showReceiptPreview(normalSale(result.sale,result.items));
-        showToast(`Sale saved: ${result.sale.receipt_no}`);
+        showToast(`Sale saved: ${result.sale.receipt_no}`);window.checkoutFeedback?.(`Sale saved · ${result.sale.receipt_no}`,'success');
         try { await syncFromBackend(['products','sales','credits']); } catch(e) { showToast(`Sale saved. Refresh failed: ${e.message}`); }
-      } catch(error) { showToast(error.message); }
-      finally { checkingOut=false; renderCart(); }
+      } catch(error) { showToast(error.message);window.checkoutFeedback?.(error.message,'error'); }
+      finally { checkingOut=false;window.setCheckoutBusy?.(false);renderCart();window.refreshWorkspaceUI?.(); }
     });
-    const recoverButton=document.createElement('button'); recoverButton.className='btn-nav'; recoverButton.textContent='Recover pending sale';
+    const recoverButton=document.createElement('button'); recoverButton.className='btn-nav';recoverButton.id='recoverPendingSale'; recoverButton.textContent='Recover pending sale';
     recoverButton.onclick=()=>document.getElementById('btnCheckout').dispatchEvent(new Event('click'));
     document.getElementById('btnCheckout').parentElement.appendChild(recoverButton);
 
@@ -3310,7 +3614,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     }
 
     document.getElementById('productForm').addEventListener('submit',async e=>{
-      e.preventDefault(); if(currentUser.role!=='Admin') return;
+      e.preventDefault();document.getElementById('productFormError').textContent=''; if(currentUser.role!=='Admin') return;
       const button=document.getElementById('btnSaveProduct'); button.disabled=true;
       try {
         const id=document.getElementById('prodEditId').value;
@@ -3330,7 +3634,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           catch(error) { await syncFromBackend(['products']); throw new Error(`Product saved; image upload failed: ${error.message}. Retry to update this product.`); }
         }
         await syncFromBackend(['products']); closeModal('productModal'); showToast('Product saved in database');
-      } catch(error) { showToast(error.message); }
+      } catch(error) { showToast(error.message);document.getElementById('productFormError').textContent=error.message; }
       finally { button.disabled=false; }
     });
     async function deleteCurrentProduct() {
@@ -3368,7 +3672,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     });
 
     document.getElementById('storeSettingsForm').addEventListener('submit',async e=>{
-      e.preventDefault();
+      e.preventDefault();document.getElementById('settingsFormError').textContent='';
       const value=id=>document.getElementById(id).value.trim();
       try {
         await post('/api/settings',{
@@ -3380,7 +3684,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           receipt_show_phone:document.getElementById('setReceiptShowPhone').checked,receipt_show_item_dates:document.getElementById('setReceiptShowDates').checked
         },'PATCH');
         await syncFromBackend(['settings']); closeModal('settingsModal'); showToast('Settings saved');
-      } catch(error) { showToast(error.message); }
+      } catch(error) { showToast(error.message);document.getElementById('settingsFormError').textContent=error.message; }
     });
 
         /* Staff Management */
@@ -4131,7 +4435,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
   const clear=()=>{try{const saved=JSON.parse(readSession(k)||'null');if(JSON.stringify(saved)===JSON.stringify({url,body}))writeSession(k,null);}catch{}};
   try{const result=await post(url,body);clear();if(authToken!==token||op!==actionVersion)return;
    if(result.sale){showReceiptPreview(normalSale(result.sale,result.items));closeModal('restaurantPayModal');payOrder=null;await syncFromBackend(['products','sales','credits']);}
-   if(result.order&&url==='/api/restaurant/orders'){closeModal('restaurantOrderModal');draft=null;lines=[];}
+   if(result.order&&url==='/api/restaurant/orders'){closeModal('restaurantOrderModal');draft=null;lines=[];view('Orders');}
    if(result.table)$('restTableForm').reset();
    msg('Saved successfully.');await refresh(1);return result;
   }catch(e){if(e.status>=400&&e.status<500)clear();if(authToken===token&&op===actionVersion){msg(e.message+(pending()?' Recover pending action to check the same request.':''));if(!pending())await refresh(page);}throw e;}
@@ -4160,5 +4464,83 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 })();
 
 </script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),dialog=$('quickNavigation'),search=$('quickNavigationSearch'),results=$('quickNavigationResults');
+ let priorFocus=null,queued=false;
+ window.checkoutFeedback=(text='',kind='')=>{const el=$('checkoutFeedback');el.textContent=text;el.dataset.kind=kind;el.setAttribute('role',kind==='error'?'alert':'status');};
+ window.setCheckoutBusy=busy=>{
+  $('btnCheckout').setAttribute('aria-busy',String(busy));
+  document.querySelectorAll('.catalog-body,#cartItemsList,.summary-lines,.payment-selector,#cashTenderDrawer,#creditDrawer,#btnClearCart').forEach(el=>el.toggleAttribute('inert',busy));
+  if(busy)$('checkoutBtnLabel').textContent='Saving sale…';
+ };
+ function labels(){
+  const recovery=$('recoverPendingSale');if(recovery){let saved=false;try{saved=!!JSON.parse(readSession(`pos_pending_sale_${currentUser.id}`)||'null');}catch{}recovery.hidden=!saved;}
+  $('openQuickNavigation').disabled=!currentUser.id;
+  if(!currentUser.id&&dialog.open)dialog.close();
+  for(const group of document.querySelectorAll('.form-group')){
+   const label=group.querySelector('label.form-label'),input=group.querySelector('input:not([type=hidden]),select,textarea');
+   if(label&&input?.id&&!label.htmlFor)label.htmlFor=input.id;
+  }
+  document.querySelectorAll('.btn-close-modal').forEach(b=>{if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label','Close dialog');});
+  document.querySelectorAll('.rest-status').forEach(el=>el.dataset.status=el.textContent.trim());
+  document.querySelectorAll('#restOrders .rest-card h3').forEach(h=>{
+   if(!h.dataset.fullOrder&&h.textContent.startsWith('ORD-')){const full=h.textContent;h.dataset.fullOrder=full;h.title=full;h.setAttribute('aria-label',full);h.textContent='Order #'+full.slice(4,12).toUpperCase();}
+  });
+  $('cashTenderedInput').placeholder=`Cash received (${storeSettings.currency})`;
+  $('cashTenderedInput').setAttribute('aria-label',`Cash amount received in ${storeSettings.currency}`);
+ }
+ window.refreshWorkspaceUI=()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;labels();});};
+ function availableActions(){
+  const actions=[{label:'Sales counter',detail:'Workspace',id:'workspaceSell'},
+   {label:currentUser.business_type==='Restaurant'?'Add menu item':'Add product',detail:'Catalog',id:'btnOpenAddProduct'},
+   {label:'Sales history and invoices',detail:'Reports',id:'btnOpenSales'},
+   {label:'Shop expenses',detail:'Operations',id:'btnOpenExpenses'},
+   {label:'Returns and exchanges',detail:'Operations',id:'btnOpenReturns'},
+   {label:'Inventory and stock',detail:'Operations',id:'btnOpenStock'},
+   {label:'Customer credit / Khata',detail:'Customers',id:'btnOpenCredit'},
+   {label:'Account and password',detail:'Account',id:'btnOpenStaff'},
+   {label:'Store and receipt settings',detail:'Settings',id:'btnOpenSettings'}];
+  if(currentUser.business_type==='Restaurant')actions.unshift({label:'New restaurant order',detail:'Restaurant',id:'restNew'},{label:'Restaurant menu',detail:'Restaurant',id:'restMenuTab'},{label:'Tables',detail:'Restaurant',id:'restTablesTab'},{label:'Kitchen orders',detail:'Restaurant',id:'restKitchenTab'});
+  else actions.unshift({label:'Search products / scan barcode',detail:'Sales counter',id:'searchInput',focus:true});
+  return actions.filter(a=>{const el=$(a.id);return el&&!el.disabled&&!el.hidden&&el.style.display!=='none';});
+ }
+ function renderActions(){
+  const q=search.value.trim().toLowerCase();results.replaceChildren();
+  const actions=availableActions().filter(a=>(a.label+' '+a.detail).toLowerCase().includes(q));
+  for(const a of actions){const button=document.createElement('button');button.type='button';const label=document.createElement('span');label.textContent=a.label;const detail=document.createElement('small');detail.textContent=a.detail;button.append(label,detail);button.onclick=()=>{dialog.close();if(a.focus)$(a.id).focus();else $(a.id).click();};results.appendChild(button);}
+  if(!actions.length){const empty=document.createElement('p');empty.className='ui-command-empty';empty.textContent='No matching actions. Try “sales”, “stock”, or “settings”.';results.appendChild(empty);}
+ }
+ function open(){
+  if(!currentUser.id||checkingOut)return;
+  if(dialog.open){search.focus();return;}
+  if(document.querySelector('.modal-overlay.open,dialog[open]'))return;
+  priorFocus=document.activeElement;search.value='';renderActions();dialog.showModal();search.focus();
+ }
+ $('openQuickNavigation').addEventListener('click',open);$('closeQuickNavigation').onclick=()=>dialog.close();
+ search.oninput=renderActions;
+ search.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus();}if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.click();}};
+ results.onkeydown=e=>{const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(!buttons.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();}if(e.key==='Home'){e.preventDefault();buttons[0].focus();}if(e.key==='End'){e.preventDefault();buttons.at(-1).focus();}};
+ dialog.addEventListener('close',()=>{if(!currentUser.id)$('loginEmail').focus();else if(priorFocus?.isConnected)priorFocus.focus();});
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();return;}
+  const editing=e.target.closest('input,select,textarea,[contenteditable=true]');
+  if(!editing&&currentUser.id&&!checkingOut&&!document.querySelector('.modal-overlay.open,dialog[open]')&&(e.key==='/'||e.key==='F2')){
+   e.preventDefault();if(currentUser.business_type==='Restaurant'){$('restMenuTab').click();$('restMenuSearch').focus();}else $('searchInput').focus();
+  }
+ });
+ $('btnSwitchUser').addEventListener('click',e=>{if(cart.size&&!confirm('Lock this account and clear the unsaved cart? Completed sales are already saved.')){e.preventDefault();e.stopImmediatePropagation();}},true);
+ const tabs=['restOrdersTab','restMenuTab','restTablesTab','restKitchenTab'];
+ tabs.forEach(id=>{$(id).setAttribute('aria-pressed',id==='restOrdersTab'?'true':'false');$(id).addEventListener('click',()=>tabs.forEach(other=>{$(other).setAttribute('aria-selected',String(other===id));$(other).setAttribute('aria-pressed',String(other===id));}));});
+ // Observe replaced rows without altering transaction data or starting extra API requests.
+ const observer=new MutationObserver(window.refreshWorkspaceUI);
+ for(const id of ['cartItemsList','checkoutBtnLabel','activeUserName','restOrders','restTables','restDraftLines'])observer.observe($(id),{childList:true,subtree:true});
+ $('btnOpenAddProduct').addEventListener('click',()=>{$('productFormError').textContent='';});
+ const settings=$('btnOpenSettings');settings.addEventListener('click',()=>{$('settingsFormError').textContent='';});
+ window.refreshWorkspaceUI();
+})();
+
+</script>
 </body>
 </html>
+
