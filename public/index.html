@@ -1858,16 +1858,6 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           </div>
         </div>
 
-        <!-- Mode Switcher: Retail vs Wholesale -->
-        <div class="mode-switcher-container">
-          <button class="mode-switch-btn active retail" id="btnModeRetail" onclick="setSaleMode('Retail')">
-            🛍️ Retail (پرچون)
-          </button>
-          <button class="mode-switch-btn" id="btnModeWholesale" onclick="setSaleMode('Wholesale')">
-            📦 Wholesale (تھوک)
-          </button>
-        </div>
-
         <button type="button" class="mobile-menu-button" id="mobileMenuButton" aria-controls="mobileMenuActions" aria-expanded="false">Menu</button>
 <div class="topbar-actions" id="mobileMenuActions">
           <div class="backend-status-pill online" id="backendStatusPill" title="Status of Database">
@@ -1924,16 +1914,6 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           <div class="workspace-insight"><span class="insight-icon amber">↘</span><div><small>Running low</small><strong id="workspaceLowCount">—</strong></div></div>
           <div class="workspace-insight"><span class="insight-icon purple">◷</span><div><small>Expiring in 30 days</small><strong id="workspaceExpiryCount">—</strong></div></div>
         </section>
-        <!-- Active Mode Banner -->
-        <div class="mode-banner retail" id="modeBanner">
-          <div>
-            <b>🛍️ Active Billing Mode: RETAIL (پرچون)</b> — Selling individual consumer packs at standard retail prices.
-          </div>
-          <button class="btn-nav" style="padding: 3px 8px; font-size: 11px;" onclick="setSaleMode(activeSaleMode === 'Retail' ? 'Wholesale' : 'Retail')">
-            Switch to Wholesale ➔
-          </button>
-        </div>
-
         <!-- Search Bar -->
         <div class="search-row">
           <div class="search-box">
@@ -2058,11 +2038,11 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           <div class="form-grid">
             <div class="form-group full">
               <label class="form-label">Store Name (Shown on POS & Receipts) *</label>
-              <input class="form-input" id="setStoreName" required placeholder="e.g. Al-Madina Wholesale & Retail" />
+              <input class="form-input" id="setStoreName" required placeholder="e.g. Al-Madina Store" />
             </div>
             <div class="form-group">
               <label class="form-label">Store Tagline</label>
-              <input class="form-input" id="setStoreTagline" placeholder="e.g. Wholesale & Retail Supermarket" />
+              <input class="form-input" id="setStoreTagline" placeholder="e.g. Your neighbourhood store" />
             </div>
             <div class="form-group">
               <label class="form-label">Branch / Register</label>
@@ -2193,11 +2173,11 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     </div>
   </div>
 
-  <!-- 3. Add / Edit Product Modal (Dual Retail & Wholesale Pricing) -->
+  <!-- 3. Add / Edit Product Modal (Single Price) -->
   <div class="modal-overlay" id="productModal">
     <div class="modal-window">
       <div class="modal-top">
-        <h3 class="modal-heading" id="productModalTitle">Add Product (Retail & Wholesale)</h3>
+        <h3 class="modal-heading" id="productModalTitle">Add Product</h3>
         <button class="btn-close-modal" onclick="closeModal('productModal')">×</button>
       </div>
       <div class="modal-content">
@@ -2234,34 +2214,12 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
             </div>
             <!-- Retail Pricing Section -->
             <div class="form-group">
-              <label class="form-label">Retail Single Unit *</label>
+              <label class="form-label">Unit *</label>
               <input class="form-input" id="prodUnit" required placeholder="e.g. 1 Litre Pack or 1 Piece or 1 kg" />
             </div>
             <div class="form-group">
-              <label class="form-label">Retail Price (Single Unit) *</label>
-              <input class="form-input" id="prodRetailPrice" required type="number" min="0" step="0.5" placeholder="e.g. 290" />
-            </div>
-
-            <!-- Wholesale Pricing Section -->
-            <div class="form-group">
-              <label class="form-label">Wholesale Bulk Unit Name *</label>
-              <input class="form-input" id="prodWholesaleUnit" required placeholder="e.g. Carton (12 packs) or Bori (50 kg)" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Pieces per Wholesale Pack *</label>
-              <input class="form-input" id="prodWholesalePackSize" required type="number" min="1" value="12" placeholder="e.g. 12" />
-            </div>
-            <div class="form-group full">
-              <label class="form-label">Wholesale Unit Price (Per Single Piece in Bulk) *</label>
-              <input class="form-input" id="prodWholesalePrice" required type="number" min="0" step="0.5" placeholder="e.g. 265" />
-            </div>
-
-            <!-- Live Calculation Preview -->
-            <div class="form-group full">
-              <div class="calc-preview-box">
-                <span>📦 <b>Wholesale Pack Calculation:</b></span>
-                <span id="wholesaleCalcPreview">1 Pack = 12 pcs × Rs. 265 = <b>Rs. 3,180.00</b></span>
-              </div>
+              <label class="form-label">Selling price (per unit) *</label>
+              <input class="form-input" id="prodRetailPrice" required type="number" min="0" step="0.01" placeholder="e.g. 290" />
             </div>
 
             <div class="form-group">
@@ -2348,7 +2306,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
             <span class="metric-val" id="metricRetailRevenue">Rs. 0</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">Wholesale Revenue</span>
+            <span class="metric-label">Card sales</span>
             <span class="metric-val" style="color: #1e40af;" id="metricWholesaleRevenue">Rs. 0</span>
           </div>
           <div class="metric-card">
@@ -2527,7 +2485,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         <section class="return-section"><h3>2. Select items to return</h3><p class="return-muted">Enter base units, not cartons. Select zero to leave an item unchanged. Damaged items will not be restocked.</p><div id="returnsOriginalItems"></div></section>
         <section class="return-section"><h3>3. Choose refund or exchange</h3>
           <label class="form-label" for="returnsMode">Settlement mode</label><select class="form-select" id="returnsMode"><option value="CashRefund">Return — refund / reduce credit debt</option><option value="Exchange">Exchange for replacement products</option></select>
-          <div id="returnsReplacementSection" hidden style="margin-top:16px"><div class="return-controls"><label>Replacement product<select class="form-select" id="returnsProduct"></select></label><label>Price tier<select class="form-select" id="returnsReplacementTier"><option>Retail</option><option>Wholesale</option></select></label><label>Quantity (units or wholesale packs)<input class="form-input" id="returnsReplacementQty" type="number" min="1" max="1000000" step="1" value="1"></label><button type="button" class="btn-nav" id="returnsAddReplacement">Add replacement</button></div><div id="returnsReplacementItems"></div></div>
+          <div id="returnsReplacementSection" hidden style="margin-top:16px"><div class="return-controls"><label>Replacement product<select class="form-select" id="returnsProduct"></select></label><label>Quantity (units)<input class="form-input" id="returnsReplacementQty" type="number" min="1" max="1000000" step="1" value="1"></label><button type="button" class="btn-nav" id="returnsAddReplacement">Add replacement</button></div><div id="returnsReplacementItems"></div></div>
           <label class="form-label" for="returnsReason" style="margin-top:14px">Reason</label><textarea class="form-input" id="returnsReason" rows="2" maxlength="500" placeholder="Why is the customer returning these items?"></textarea>
         </section>
       </fieldset>
@@ -2778,40 +2736,12 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       return true;
     }
 
-        /* Sale Mode Switcher (Retail vs Wholesale) */
-    function setSaleMode(mode) {
-      activeSaleMode = mode;
-      document.body.className = `mode-${mode.toLowerCase()}`;
-
-      document.getElementById('btnModeRetail').className = `mode-switch-btn ${mode === 'Retail' ? 'active retail' : ''}`;
-      document.getElementById('btnModeWholesale').className = `mode-switch-btn ${mode === 'Wholesale' ? 'active wholesale' : ''}`;
-
-      const banner = document.getElementById('modeBanner');
-      if (mode === 'Retail') {
-        banner.className = 'mode-banner retail';
-        banner.innerHTML = `<div><b>🛍️ Active Billing Mode: RETAIL (پرچون)</b> — Selling individual consumer packs at standard retail prices.</div>
-                            <button class="btn-nav" style="padding: 3px 8px; font-size: 11px;" onclick="setSaleMode('Wholesale')">Switch to Wholesale ➔</button>`;
-        document.getElementById('cartSaleTypePill').className = 'cart-sale-type-pill retail';
-        document.getElementById('cartSaleTypePill').textContent = 'Retail';
-      } else {
-        banner.className = 'mode-banner wholesale';
-        banner.innerHTML = `<div><b>📦 Active Billing Mode: WHOLESALE (تھوک)</b> — Selling bulk cartons/sacks at discounted wholesale merchant rates.</div>
-                            <button class="btn-nav" style="padding: 3px 8px; font-size: 11px;" onclick="setSaleMode('Retail')">Switch to Retail ➔</button>`;
-        document.getElementById('cartSaleTypePill').className = 'cart-sale-type-pill wholesale';
-        document.getElementById('cartSaleTypePill').textContent = 'Wholesale';
-      }
-
-      renderProducts();
-      showToast(`Switched to ${mode} Mode (${mode === 'Wholesale' ? 'تھوک' : 'پرچون'})`);
-    }
-
-    /* Branding & UI Sync */
     function applyStoreBranding() {
       document.title = 'POS — Shop Workspace';
       document.getElementById('headerStoreName').textContent = storeSettings.storeName;
       document.getElementById('headerStoreIcon').textContent = storeSettings.icon || '🛒';
       document.getElementById('headerBranchBadge').textContent = storeSettings.branch || 'POS-01';
-      document.getElementById('headerTagline').textContent = storeSettings.tagline || 'Wholesale & Retail';
+      document.getElementById('headerTagline').textContent = storeSettings.tagline || 'Point of sale';
       document.getElementById('loginStoreTitle').textContent = storeSettings.storeName;
       document.getElementById('loginLogoIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 11.5a2 2 0 0 0 2 1.5h8.8a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg>';
       document.documentElement.style.setProperty('--receipt-width', storeSettings.receiptWidth || '80mm');
@@ -2892,11 +2822,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 
       grid.innerHTML = filtered.map(p => {
         const expiry=expiryState(p);
-        const isWholesale = activeSaleMode === 'Wholesale';
-        const packSize = p.wholesale_pack_size || 12;
-        const wholesalePackPrice = (p.wholesale_price || p.retail_price) * packSize;
-        const totalPacks = Math.floor(p.stock / packSize);
-        const isLowStock = p.stock < (packSize);
+        const isLowStock = p.stock < 5;
         const isAdmin = currentUser.role === 'Admin';
       document.getElementById('btnOpenReturns').style.display=isAdmin&&currentUser.business_type!=='Restaurant'?'inline-flex':'none';
       document.getElementById('btnOpenStock').style.display=isAdmin?'inline-flex':'none';
@@ -2910,9 +2836,9 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
                 : `<div class="fallback-emoji">${p.emoji || '🛍️'}</div>`
               }
               <span class="stock-tag ${isLowStock ? 'low' : ''}">
-                ${p.stock} pcs (${totalPacks} ${p.wholesale_unit ? p.wholesale_unit.split(' ')[0] : 'Ctn'})
+                ${p.stock} ${esc(p.unit||'units')} available
               </span>
-              ${isWholesale ? `<span class="wholesale-badge-card">Wholesale</span>` : ''}
+              
               ${isAdmin ? `
                 <button class="edit-btn-quick" onclick="event.stopPropagation(); editProductModal(${p.id})" title="Edit Product">
                   <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -2923,8 +2849,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
               <div>
                 <h3 class="product-title">${esc(p.name)}</h3>
                 <div class="product-units-row">
-                  <span class="product-retail-unit">Single: ${esc(p.unit)}</span>
-                  <span class="product-wholesale-unit">Bulk: ${p.wholesale_unit || 'Carton of ' + packSize}</span>
+                  <span class="product-retail-unit">${esc(p.unit)}</span>
+
                 </div>
               </div>
               <div class="product-dates">
@@ -2933,13 +2859,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
               </div>
               <div class="product-bottom">
                 <div class="price-display-block">
-                  ${isWholesale ? `
-                    <span class="product-main-price">${formatMoney(wholesalePackPrice)}</span>
-                    <span class="product-sub-price">${formatMoney(p.wholesale_price)} / pc</span>
-                  ` : `
-                    <span class="product-main-price">${formatMoney(p.retail_price)}</span>
-                    <span class="product-sub-price">Bulk: ${formatMoney(p.wholesale_price)}/pc</span>
-                  `}
+                  <span class="product-main-price">${formatMoney(p.retail_price)}</span>
                 </div>
                 <button class="btn-add-cart" aria-label="Add" ${expiry.kind==='expired'?'disabled title="Expired product"':''}>+</button>
               </div>
@@ -2955,12 +2875,10 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       if (!prod) return;
       if(expiryState(prod).kind==='expired') { showToast('This product has expired and cannot be sold');return; }
 
-      const isWholesale = activeSaleMode === 'Wholesale';
-      const packSize = isWholesale ? (prod.wholesale_pack_size || 12) : 1;
-      const pricePerUnit = isWholesale ? prod.wholesale_price : prod.retail_price;
-      const packPrice = isWholesale ? (pricePerUnit * packSize) : pricePerUnit;
-
-      const cartKey = `${prod.id}_${isWholesale ? 'wholesale' : 'retail'}`;
+      const packSize = 1;
+      const pricePerUnit = prod.retail_price;
+      const packPrice = pricePerUnit;
+      const cartKey = `${prod.id}_retail`;
       const existing = cart.get(cartKey);
       const currentQty = existing ? existing.qty : 0;
       const baseUnitsNeeded = (currentQty + 1) * packSize;
@@ -2985,8 +2903,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         name: prod.name,
         emoji: prod.emoji,
         image: prod.image,
-        tier: isWholesale ? 'wholesale' : 'retail',
-        packName: isWholesale ? (prod.wholesale_unit || 'Carton') : (prod.unit || 'Piece'),
+        tier: 'retail',
+        packName: prod.unit || 'Piece',
         packSize: packSize,
         unitRate: pricePerUnit,
         price: cart.get(cartKey)?.customPrice?cart.get(cartKey).price:packPrice,
@@ -2996,40 +2914,6 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 
       playBeep('beep');
       renderCart();
-    }
-
-    function toggleCartItemTier(cartKey) {
-      const item = cart.get(cartKey);
-      if (!item) return;
-
-      const prod = products.find(p => p.id === item.prodId);
-      if (!prod) return;
-
-      const newTier = item.tier === 'retail' ? 'wholesale' : 'retail';
-      cart.delete(cartKey);
-
-      const isWholesale = newTier === 'wholesale';
-      const packSize = isWholesale ? (prod.wholesale_pack_size || 12) : 1;
-      const pricePerUnit = isWholesale ? prod.wholesale_price : prod.retail_price;
-      const packPrice = isWholesale ? (pricePerUnit * packSize) : pricePerUnit;
-      const newCartKey = `${prod.id}_${newTier}`;
-
-      cart.set(newCartKey, {
-        cartKey: newCartKey,
-        prodId: prod.id,
-        name: prod.name,
-        emoji: prod.emoji,
-        image: prod.image,
-        tier: newTier,
-        packName: isWholesale ? (prod.wholesale_unit || 'Carton') : (prod.unit || 'Piece'),
-        packSize: packSize,
-        unitRate: pricePerUnit,
-        price: packPrice,
-        qty: 1
-      });
-
-      renderCart();
-      showToast(`Item changed to ${newTier.toUpperCase()}`);
     }
 
     function changeCartQty(cartKey, delta) {
@@ -3090,14 +2974,14 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     function changeCheckoutPrice(key,raw){
       const item=cart.get(key);if(!item||checkingOut)return;
       const price=Number(raw);
-      if(!/^\d+(?:\.\d{1,2})?$/.test(raw)||!Number.isFinite(price)||price<0||price>9999999999.99){showToast('Enter a valid pack price with up to 2 decimal places.');renderCart();return;}
+      if(!/^\d+(?:\.\d{1,2})?$/.test(raw)||!Number.isFinite(price)||price<0||price>9999999999.99){showToast('Enter a valid unit price with up to 2 decimal places.');renderCart();return;}
       item.price=price;item.customPrice=true;renderCart();
     }
-    function resetCheckoutPrice(key){const item=cart.get(key);if(!item||checkingOut)return;const p=products.find(p=>p.id===item.prodId);if(!p)return;item.price=item.tier==='wholesale'?p.wholesale_price*item.packSize:p.retail_price;delete item.customPrice;renderCart();}
+    function resetCheckoutPrice(key){const item=cart.get(key);if(!item||checkingOut)return;const p=products.find(p=>p.id===item.prodId);if(!p)return;item.price=p.retail_price;delete item.customPrice;renderCart();}
     function renderCart() {
       const items = [...cart.values()];
       const totalItemCount = items.reduce((sum, item) => sum + item.qty, 0);
-      document.getElementById('cartBadgeCount').textContent = `${totalItemCount} packs`;
+      document.getElementById('cartBadgeCount').textContent = `${totalItemCount} items`;
 
       const listContainer = document.getElementById('cartItemsList');
       if (!items.length) {
@@ -3116,10 +3000,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
             </div>
             <div class="cart-item-details">
               <span class="cart-item-name">${esc(item.name)}</span>
-              <div class="cart-item-tier-toggle" onclick="toggleCartItemTier('${item.cartKey}')" title="Click to toggle between Retail and Wholesale">
-                ${item.tier === 'wholesale' ? `📦 Wholesale · ${item.packName}` : `🛍️ Retail · Single`} ⇄
-              </div>
-              <label class="cart-item-rate">Price per pack <input aria-label="Checkout pack price for ${esc(item.name)}" type="number" min="0" max="9999999999.99" step="0.01" value="${item.price}" onchange="changeCheckoutPrice('${item.cartKey}',this.value)" style="width:100px;max-width:100%"></label>
+              <span class="cart-item-rate">${esc(item.packName)}</span>
+              <label class="cart-item-rate">Price per unit <input aria-label="Checkout unit price for ${esc(item.name)}" type="number" min="0" max="9999999999.99" step="0.01" value="${item.price}" onchange="changeCheckoutPrice('${item.cartKey}',this.value)" style="width:100px;max-width:100%"></label>
               ${item.customPrice?`<button type="button" class="btn-nav" onclick="resetCheckoutPrice('${item.cartKey}')">Reset price</button>`:''}
               <div class="cart-item-stepper">
                 <button class="stepper-btn" aria-label="Decrease quantity" onclick="changeCartQty('${item.cartKey}', -1)">−</button>
@@ -3219,9 +3101,9 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           const totals=checkoutTotals();if(totals.error)throw new Error(totals.error);
           const customerId=Number(document.getElementById('creditCustomerId').value)||null;
           if(selectedPaymentMethod==='Credit' && !customerId) throw new Error('Select an existing customer. Create customers from the Khata screen.');
-          body={request_id:crypto.randomUUID(),customer_id:customerId,sale_type:activeSaleMode,payment_method:selectedPaymentMethod,
+          body={request_id:crypto.randomUUID(),customer_id:customerId,sale_type:'Retail',payment_method:selectedPaymentMethod,
             discount_type:totals.type,discount_value:totals.value,
-            items:items.map(i=>({product_id:i.prodId,qty:i.qty,tier:i.tier.toLowerCase()==='wholesale'?'Wholesale':'Retail',...(i.customPrice?{price_override:i.price}:{})}))};
+            items:items.map(i=>({product_id:i.prodId,qty:i.qty,tier:'Retail',...(i.customPrice?{price_override:i.price}:{})}))};
           if(selectedPaymentMethod==='Cash') {
             const amount=document.getElementById('cashTenderedInput').value;
             if(amount.trim()==='') throw new Error('Enter the cash amount received.');
@@ -3345,28 +3227,14 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     });
 
     /* Live calculation preview in Product Form */
-    function updateProductModalCalculations() {
-      const packSize = parseInt(document.getElementById('prodWholesalePackSize').value, 10) || 1;
-      const wholesalePrice = parseFloat(document.getElementById('prodWholesalePrice').value) || 0;
-      const unitName = document.getElementById('prodWholesaleUnit').value.trim() || 'Carton';
-      const stock = parseInt(document.getElementById('prodStock').value, 10) || 0;
-
-      const packTotal = packSize * wholesalePrice;
-      document.getElementById('wholesaleCalcPreview').innerHTML = `1 ${unitName} = ${packSize} pcs × Rs. ${wholesalePrice} = <b>${formatMoney(packTotal)}</b>`;
-
-      const totalPacks = (stock / packSize).toFixed(1);
-      document.getElementById('stockConversionHint').textContent = `${stock} pcs = approx. ${totalPacks} ${unitName}s`;
-    }
-
-    ['prodWholesalePackSize', 'prodWholesalePrice', 'prodWholesaleUnit', 'prodStock'].forEach(id => {
-      document.getElementById(id).addEventListener('input', updateProductModalCalculations);
-    });
+    function updateProductModalCalculations(){document.getElementById('stockConversionHint').textContent=`Available units: ${Number(document.getElementById('prodStock').value)||0}`;}
+    document.getElementById('prodStock').addEventListener('input',updateProductModalCalculations);
 
     /* Add / Edit Product Modal */
     let currentImageBase64 = '';
 
     document.getElementById('btnOpenAddProduct').addEventListener('click', () => {
-      document.getElementById('productModalTitle').textContent = 'Add Product (Retail & Wholesale)';
+      document.getElementById('productModalTitle').textContent = 'Add Product';
       document.getElementById('productForm').reset();
       document.getElementById('prodEditId').value = '';
       document.getElementById('prodStock').disabled=false;
@@ -3394,9 +3262,9 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('prodUnit').value = p.unit || '1 pc';
       document.getElementById('prodCostPrice').value = p.cost_price ?? '';
       document.getElementById('prodRetailPrice').value = p.retail_price;
-      document.getElementById('prodWholesaleUnit').value = p.wholesale_unit || 'Carton';
-      document.getElementById('prodWholesalePackSize').value = p.wholesale_pack_size || 12;
-      document.getElementById('prodWholesalePrice').value = p.wholesale_price || p.retail_price;
+
+
+
       document.getElementById('prodStock').value = p.stock;
       document.getElementById('prodEmoji').value = p.emoji || '';
       document.getElementById('prodImageUrl').value = p.image || '';
@@ -3448,8 +3316,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         const id=document.getElementById('prodEditId').value;
         const value=id=>document.getElementById(id).value.trim();
         const payload={name:value('prodName'),barcode:value('prodBarcode')||null,category:value('prodCategory'),unit:value('prodUnit'),
-          cost_price:Number(value('prodCostPrice')),retail_price:Number(value('prodRetailPrice')),wholesale_price:Number(value('prodWholesalePrice')),
-          wholesale_unit:value('prodWholesaleUnit')||'Carton',wholesale_pack_size:Number(value('prodWholesalePackSize')),
+          cost_price:Number(value('prodCostPrice')),retail_price:Number(value('prodRetailPrice')),
           emoji:value('prodEmoji')||'📦',manufacturing_date:value('prodManufacturingDate')||null,expiry_date:value('prodExpiryDate')||null};
         if(value('prodCostPrice').trim()==='' || !Number.isFinite(payload.cost_price) || payload.cost_price<0)throw new Error('Enter the purchase cost per base unit.');
         if(payload.manufacturing_date && payload.expiry_date && payload.expiry_date<payload.manufacturing_date) throw new Error('Expiry date cannot be before manufacturing date');
@@ -3649,14 +3516,14 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       const tbody=document.getElementById('creditTableBody');tbody.replaceChildren();
       creditRecords.forEach(rec=>{
         const tr=document.createElement('tr');
-        [rec.name,rec.customer_type,rec.phone||'—',`${rec.currency} ${rec.balance.toFixed(2)}`].forEach(text=>{const td=document.createElement('td');td.textContent=text;tr.appendChild(td);});
+        [rec.name,'Customer',rec.phone||'—',`${rec.currency} ${rec.balance.toFixed(2)}`].forEach(text=>{const td=document.createElement('td');td.textContent=text;tr.appendChild(td);});
         const td=document.createElement('td'); if(rec.balance>0){const button=document.createElement('button');button.className='btn-nav';button.textContent='Collect payment';button.onclick=()=>settleCreditAccount(rec);td.appendChild(button);}else td.textContent='Cleared';tr.appendChild(td);tbody.appendChild(tr);
       });
     }
     async function promptNewCreditCustomer() {
       const name=prompt('Customer / shop name:'); if(!name?.trim()) return;
       const phone=prompt('Phone: digits only, optionally starting with + (leave blank if none)');if(phone===null)return;
-      const customer_type=confirm('Wholesale customer? OK = Wholesale, Cancel = Retail')?'Wholesale':'Retail';
+      const customer_type='Retail';
       try {await post('/api/customers',{name:name.trim(),phone:phone.trim()||null,customer_type,address:''});await syncFromBackend(['customers','credits']);renderCreditTable();showToast('Customer created');}catch(e){showToast(e.message);}
     }
     async function settleCreditAccount(rec) {
@@ -3812,7 +3679,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       $('returnsReason').addEventListener('input', clearQuote);
       $('returnsAddReplacement').addEventListener('click', () => {
         const product = products.find(x => x.id === Number($('returnsProduct').value));
-        const qty = Number($('returnsReplacementQty').value); const tier = $('returnsReplacementTier').value;
+        const qty = Number($('returnsReplacementQty').value); const tier = 'Retail';
         if (!product || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000) { showError('Select a product and a whole-number quantity from 1 to 1,000,000.'); return; }
         const existing = ui.replacements.find(x => x.product_id === product.id && x.tier === tier);
         if (existing && existing.qty + qty > 1000000) { showError('Replacement quantity exceeds the limit.'); return; }
@@ -3824,8 +3691,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
         ui.replacements.forEach((item, index) => {
           const p = products.find(x => x.id === item.product_id);
           const row = document.createElement('div'); row.className = 'return-replacement-row';
-          const text = document.createElement('span'); const pack = item.tier === 'Wholesale' ? p.wholesale_pack_size : 1;
-          text.textContent = `${p.name} · ${item.qty} ${item.tier === 'Wholesale' ? 'pack(s)' : 'unit(s)'} · ${item.qty * pack} base units · ${item.tier}`;
+          const text = document.createElement('span');
+          text.textContent = `${p.name} · ${item.qty} unit(s)`;
           row.appendChild(text); row.appendChild(button('Remove', () => { ui.replacements.splice(index, 1); clearQuote(); renderReplacements(); })); target.appendChild(row);
         });
       }
@@ -4092,7 +3959,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
  function stats(){
   const signedIn=!!currentUser.id;
   $('workspaceProductCount').textContent=signedIn?products.length:'—';
-  $('workspaceLowCount').textContent=signedIn?products.filter(p=>p.stock>0&&p.stock<(p.wholesale_pack_size||1)).length:'—';
+  $('workspaceLowCount').textContent=signedIn?products.filter(p=>p.stock>0&&p.stock<5).length:'—';
   $('workspaceExpiryCount').textContent=signedIn?products.filter(p=>expiryState(p).kind==='soon').length:'—';
   const count=$('productsGrid').querySelectorAll('.product-card').length;
   $('workspaceResultCount').textContent=signedIn?`${count} product${count===1?'':'s'} shown`:'Your shop catalog';
@@ -4242,7 +4109,6 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
   const active=isRestaurant();document.body.classList.toggle('business-restaurant',active);
   const sell=$('workspaceSell').querySelector('span:last-child');if(sell)sell.textContent=active?'Restaurant':'Sell';
   const add=$('btnOpenAddProduct').querySelector('span:last-child');if(add)add.textContent=active?'Add menu item':'Add item';
-  for(const id of ['prodWholesaleUnit','prodWholesalePackSize','prodWholesalePrice'])$(id).closest('.form-group').style.display=active?'none':'';
   if(active){renderMenu();renderPicker();if(account!==authToken){account=authToken;tables=[];orders=[];draft=null;lines=[];recoverUI();void refresh();}}
  };
  function view(which){for(const n of ['Orders','Menu','Tables'])$('rest'+n+'View').hidden=n!==which;}
@@ -4250,8 +4116,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
  function renderMenu(){const q=$('restMenuSearch').value.trim().toLowerCase();$('restMenu').innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<article class="rest-card"><h3>${esc(p.name)}</h3><p>${esc(p.category||p.cat)} · ${p.stock} available ${esc(p.unit)}</p><strong>${esc(money(p.retail_price))}</strong><p>Cost: ${p.cost_price==null?'Not set':esc(money(p.cost_price))}</p><div class="rest-tabs"><button class="btn-nav" data-edit-menu="${p.id}">Edit menu item</button></div></article>`).join('')||'<p>No menu items yet. Add one to start taking orders.</p>';}
  $('restMenuSearch').oninput=renderMenu;$('restMenu').onclick=e=>{const b=e.target.closest('[data-edit-menu]');if(b)editProductModal(Number(b.dataset.editMenu));};
  $('restAddMenu').onclick=()=>$('btnOpenAddProduct').click();
- $('btnOpenAddProduct').addEventListener('click',()=>{if(!isRestaurant())return;$('productModalTitle').textContent='Add menu item';$('prodCategory').value='Meals';$('prodUnit').value='portion';$('prodWholesaleUnit').value='portion';$('prodWholesalePackSize').value='1';$('prodWholesalePrice').value='0';$('prodStock').value='0';});
- $('productForm').addEventListener('submit',()=>{if(isRestaurant()){$('prodWholesaleUnit').value=$('prodUnit').value||'portion';$('prodWholesalePackSize').value='1';$('prodWholesalePrice').value=$('prodRetailPrice').value;}},true);
+ $('btnOpenAddProduct').addEventListener('click',()=>{if(!isRestaurant())return;$('productModalTitle').textContent='Add menu item';$('prodCategory').value='Meals';$('prodUnit').value='portion';$('prodStock').value='0';});
  function renderPicker(){const prior=$('restItemPicker').value;$('restItemPicker').replaceChildren(new Option('Choose a menu item',''));products.forEach(p=>$('restItemPicker').add(new Option(`${p.name} · ${money(p.retail_price)} · ${p.stock} available`,p.id)));$('restItemPicker').value=prior;}
  function renderTableSelect(){const prior=$('restOrderTable').value;$('restOrderTable').replaceChildren(new Option('Choose a table',''));tables.filter(t=>!t.active_order_id||t.active_order_id===draft?.id).forEach(t=>$('restOrderTable').add(new Option(`${t.name} (${t.seats} seats)`,t.id)));$('restOrderTable').value=draft?.table_id||prior;const dine=$('restOrderType').value==='Dine-in';$('restOrderTable').disabled=!dine;$('restOrderTable').required=dine;if(!dine)$('restOrderTable').value='';}
  $('restOrderType').onchange=renderTableSelect;
