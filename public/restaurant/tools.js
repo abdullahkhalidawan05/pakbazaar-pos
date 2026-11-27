@@ -48,10 +48,9 @@ function bindBusinessForm(target){
  $('#businessFilters')?.addEventListener('submit',e=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.currentTarget));validDates(f);Object.assign(businessState,f,{page:1});void loadBusinessTool();}catch(e){notice(e.message,true);}});
  $('[name=report_currency]')?.addEventListener('change',e=>{businessState.currency=e.target.value;void loadBusinessTool();});
  $('[name=stock_product]')?.addEventListener('change',e=>{businessState.product=e.target.value;void loadBusinessTool();});
- const settingsFormElement=$('#restaurantSettingsForm');if(settingsFormElement)settingsFormElement.dataset.original=JSON.stringify(Object.fromEntries(new FormData(settingsFormElement)));
- $('#restaurantSettingsForm')?.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const form=e.currentTarget,f=Object.fromEntries(new FormData(form));$('#businessSettingsError').textContent='';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{const payload=changedRestaurantSettings(form,f);if(!Object.keys(payload).length){notice('No settings changed.');return;}await patchRestaurantSettings(payload);settings=await api('/api/settings');applyRestaurantName();form.dataset.original=JSON.stringify(Object.fromEntries(new FormData(form)));notice('Restaurant settings saved.');}catch(err){$('#businessSettingsError').textContent=err.message;}finally{submit.disabled=false;}});
+ $('#restaurantSettingsForm')?.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const form=e.currentTarget,f=Object.fromEntries(new FormData(form));$('#businessSettingsError').textContent='';const submit=form.querySelector('[type=submit]');submit.disabled=true;try{const latest=await api('/api/settings'),payload={...settingsPayload(latest),...f,tax_rate:Number(f.tax_rate),receipt_font_size:Number(f.receipt_font_size)};for(const k of ['receipt_show_address','receipt_show_phone','receipt_show_item_dates'])payload[k]=f[k]==='true';await nonReplaySave('/api/settings',payload,'PATCH');settings=await api('/api/settings');applyRestaurantName();notice('Restaurant settings saved.');}catch(err){$('#businessSettingsError').textContent=err.message;}finally{submit.disabled=false;}});
 }
-async function renameRestaurant(){const latest=await api('/api/settings');modal('Rename your restaurant',field('Restaurant name','store_name',latest.store_name||user.shop_name,'required maxlength="100"')+'<p class="form-hint">Updates the sidebar, overview, browser title and printed tickets for this restaurant.</p>',async f=>{if(!f.store_name.trim())throw Error('Enter the restaurant name.');await patchRestaurantSettings({store_name:f.store_name.trim()});settings=await api('/api/settings');applyRestaurantName();dialog.close();if(businessViews[page])await loadBusinessTool();else render();notify('Restaurant name saved.');});}
+async function renameRestaurant(){const latest=await api('/api/settings');modal('Rename your restaurant',field('Restaurant name','store_name',latest.store_name||user.shop_name,'required maxlength="100"')+'<p class="form-hint">Updates the sidebar, overview, browser title and printed tickets for this restaurant.</p>',async f=>{if(!f.store_name.trim())throw Error('Enter the restaurant name.');await nonReplaySave('/api/settings',{...settingsPayload(latest),store_name:f.store_name.trim()},'PATCH');settings=await api('/api/settings');applyRestaurantName();dialog.close();if(businessViews[page])await loadBusinessTool();else render();notify('Restaurant name saved.');});}
 async function businessInvoice(id){const sale=await api('/api/sales/'+encodeURIComponent(id));printPreview({status:'Paid',order_type:'Restaurant sale',customer_name:sale.customer_name||'Customer',order_no:sale.receipt_no,created_at:sale.created_at,items:[],note:''},'customer',sale,sale.sale_items);}
 function recordBusinessExpense(){modal('Record restaurant expense',field('Date','expense_date',businessToday(),'type="date" max="'+businessToday()+'" required')+select('Category','category',expenseCategories.map(c=>[c,c]),'Rent')+field('Title','title','','required maxlength="150"')+field('Amount ('+esc(settings.currency)+')','amount','','type="number" min="0.01" step="0.01" required')+select('Payment method','payment_method',['Cash','Card','Bank transfer','Other'].map(c=>[c,c]),'Cash')+note('Note','note'),async f=>{await mutate('/api/expenses',{request_id:crypto.randomUUID(),...f,amount:Number(f.amount)});dialog.close();businessState.page=1;await loadBusinessTool();},'Record expense');}
 function recordBusinessStock(){if(!products.length)throw Error('Add a menu item first.');modal('Restock / adjust portions',select('Menu item','product_id',products.map(p=>[String(p.id),p.name]),businessState.product||String(products[0].id))+select('Operation','movement_type',[['Restock','Restock'],['Adjustment','Adjustment']],'Restock')+field('Whole portions to add or remove','quantity_change','','type="number" step="1" min="-2147483647" max="2147483647" required')+note('Reason','reason'),async f=>{const delta=Number(f.quantity_change);if(!Number.isSafeInteger(delta)||delta===0||(f.movement_type==='Restock'&&delta<1))throw Error('Use a positive restock quantity, or a non-zero adjustment.');if(!f.reason.trim())throw Error('Enter a reason.');await mutate('/api/stock/adjust',{request_id:crypto.randomUUID(),product_id:Number(f.product_id),movement_type:f.movement_type,quantity_change:delta,reason:f.reason});dialog.close();await loadBusinessTool();},'Save stock change');}
@@ -61,29 +60,3 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if('renameRestaurant'in d)return await renameRestaurant();if(d.businessPage){businessState.page+=Number(d.businessPage);return await loadBusinessTool();}if(d.businessInvoice)return await businessInvoice(d.businessInvoice);if('businessExpense'in d)return recordBusinessExpense();if('businessStock'in d)return recordBusinessStock();if(d.businessCredit)return collectBusinessCredit(d.businessCredit,d.currency);if(d.businessLedger)return await businessLedger(d.businessLedger);
  if(d.businessVoid){const row=businessState.rows.find(r=>String(r.id)===d.businessVoid);if(!row)return;modal('Void expense', '<p>'+esc(row.title)+' · '+money(row.amount,row.currency)+'</p>'+note('Reason','reason'),async f=>{if(!f.reason.trim())throw Error('Enter a reason.');await nonReplaySave('/api/expenses/'+row.id+'/void',{reason:f.reason});dialog.close();await loadBusinessTool();},'Void expense');}
  }catch(err){notice(err.message,true);}});
-
-// PATCH only the edited fields. Older deployed settings validators can reject
-// optional receipt fields even when those fields were not edited by the user.
-function changedRestaurantSettings(form,values){
- const original=JSON.parse(form.dataset.original||'{}'),patch={};
- for(const [k,value] of Object.entries(values)){
-  if(value===original[k])continue;
-  if(k==='tax_rate'||k==='receipt_font_size')patch[k]=Number(value);
-  else if(['receipt_show_address','receipt_show_phone','receipt_show_item_dates'].includes(k))patch[k]=value==='true';
-  else patch[k]=value.trim();
- }
- return patch;
-}
-async function patchRestaurantSettings(patch){
- if(busy||pending())throw Error('Finish or recover the current action first.');
- if('store_name' in patch&&(!patch.store_name.trim()||patch.store_name.length>100))throw Error('Enter a restaurant name of 1 to 100 characters.');
- const owner=token;setBusy(true);
- try{
-  const response=await fetch('/api/settings',{method:'PATCH',headers:{Authorization:'Bearer '+owner,'Content-Type':'application/json'},body:JSON.stringify(patch),cache:'no-store'});
-  let result;try{result=await response.json();}catch{throw Error('Unable to read the settings response. Reload to check whether the change was saved.');}
-  if(owner!==token)throw Error('Account changed. Reload the workspace.');
-  if(!response.ok){const details=Array.isArray(result.details)?result.details.map(i=>(i.field||'Settings')+': '+i.message).join('; '):'';const error=Error((result.error||'Unable to save settings')+(details?' — '+details:''));error.status=response.status;if(response.status===401){clearSession();location.replace('/');}throw error;}
-  resourceFresh=0;return result;
- }catch(e){if(e instanceof TypeError)throw Error('Connection interrupted. Reload and check the name before saving again.');throw e;}
- finally{setBusy(false);}
-}
