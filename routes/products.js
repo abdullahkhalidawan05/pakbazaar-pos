@@ -30,9 +30,6 @@ const productFields = z.object({
   unit: z.string().trim().min(1).max(80),
   cost_price: money,
   retail_price: money,
-  wholesale_price: money,
-  wholesale_unit: z.string().trim().min(1).max(100),
-  wholesale_pack_size: z.number().int().min(1).max(1000000),
   emoji: z.string().trim().min(1).max(20)
 }).strict();
 
@@ -139,7 +136,7 @@ router.post(
     try {
       const { data, error } = await req.db
         .from('products')
-        .insert(req.productData)
+        .insert({...req.productData,wholesale_price:req.productData.retail_price,wholesale_unit:req.productData.unit,wholesale_pack_size:1})
         .select()
         .single();
 
@@ -163,7 +160,7 @@ router.patch(
     try {
       const { data, error } = await req.db
         .from('products')
-        .update(req.productData)
+        .update({...req.productData,...(req.productData.retail_price!==undefined?{wholesale_price:req.productData.retail_price}:{}),...(req.productData.unit!==undefined?{wholesale_unit:req.productData.unit}:{}),wholesale_pack_size:1})
         .eq('id', req.productId)
         .select()
         .maybeSingle();

@@ -14,7 +14,7 @@ router.use((req, res, next) => {
 const saleItemSchema = z.object({
   product_id: z.number().int().min(1).max(2147483647),
   qty: z.number().int().min(1).max(1000000),
-  tier: z.enum(['Retail', 'Wholesale']),
+  tier: z.literal('Retail'),
   price_override: z.number().finite().min(0).max(9999999999.99).multipleOf(0.01).optional()
 }).strict();
 
@@ -28,7 +28,7 @@ const saleSchema = z.object({
     .max(2147483647)
     .nullable()
     .optional(),
-  sale_type: z.enum(['Retail', 'Wholesale']),
+  sale_type: z.literal('Retail'),
   payment_method: z.enum(['Cash', 'Card', 'Credit']),
   tendered_amount: z.number()
     .finite()

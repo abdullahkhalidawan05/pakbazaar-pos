@@ -18,7 +18,7 @@ const customerFields = z.object({
       message: 'Use 7 to 15 digits, optionally starting with +'
     })
     .nullable(),
-  customer_type: z.enum(['Retail', 'Wholesale']),
+  customer_type: z.literal('Retail'),
   address: z.string().trim().max(500)
 }).strict();
 

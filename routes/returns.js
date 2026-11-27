@@ -22,7 +22,7 @@ const fields = z.object({
   exchange_items: z.array(z.object({
     product_id: z.number().int().min(1).max(2147483647),
     qty: z.number().int().min(1).max(1000000),
-    tier: z.enum(['Retail', 'Wholesale'])
+    tier: z.literal('Retail')
   }).strict()).max(100).default([])
 }).strict();
 function addRules(schema) {
