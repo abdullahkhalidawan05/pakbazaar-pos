@@ -1,132 +1,43 @@
-require('dotenv').config();
-
-const express = require('express');
-const path = require('path');
-const supabase = require('./supabase');
-
-const authRoutes = require('./routes/auth');
-const productRoutes = require('./routes/products');
-const settingsRoutes = require('./routes/settings');
-const uploadRoutes = require('./routes/upload');
-const salesRoutes = require('./routes/sales');
-const staffRoutes = require('./routes/staff');
-const customerRoutes = require('./routes/customers');
-const returnRoutes = require('./routes/returns');
-const stockRoutes = require('./routes/stock');
-const creditRoutes = require('./routes/credits');
-const reportRoutes = require('./routes/reports');
-const expenseRoutes = require('./routes/expenses');
-const restaurantRoutes = require('./routes/restaurant');
-
-const app = express();
-const PORT = Number(process.env.PORT) || 3000;
-
-app.use(express.json({ limit: '1mb' }));
-
-// Backend routes.
-app.use('/api/auth', authRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/settings', settingsRoutes);
-app.use('/api/upload', uploadRoutes);
-app.use('/api/sales', salesRoutes);
-app.use('/api/staff', staffRoutes);
-app.use('/api/customers', customerRoutes);
-app.use('/api/returns', returnRoutes);
-app.use('/api/stock', stockRoutes);
-app.use('/api/credits', creditRoutes);
-app.use('/api/reports', reportRoutes);
-app.use('/api/expenses', expenseRoutes);
-app.use('/api/restaurant', restaurantRoutes);
-
-// Database connection status.
-app.get('/api/health', async (req, res) => {
+const createUserClient = require('../user-client');
+async function requireAuth(req, res, next) {
   res.set('Cache-Control', 'no-store');
-
+  const match = (req.get('Authorization') || '').match(/^Bearer\s+(\S+)$/i);
+  if (!match) return res.status(401).json({ error: 'Please log in to continue' });
   try {
-    const { data, error } = await supabase
-      .from('backend_connection_test')
-      .select('message')
-      .eq('id', 1)
-      .single();
-
-    if (error) {
-      throw error;
+    const db = createUserClient(match[1]);
+    // Both services independently validate the same JWT. RLS restricts the profile
+    // read to the current shop owner; no unverified user ID is taken from the body.
+    // Nothing is used until getUser has verified identity and the IDs match below.
+    const [identity, profileResult] = await Promise.all([
+      db.auth.getUser(match[1]),
+      db.from('staff_profiles')
+        .select('id,name,role,is_active,shop_id,shop:shops!staff_profiles_shop_id_fkey(id,name,is_active,owner_id,business_type)')
+        .maybeSingle()
+    ]);
+    const user = identity.data?.user;
+    if (identity.error || !user) return res.status(401).json({ error: 'Invalid or expired login. Please log in again.' });
+    const { data: profile, error } = profileResult;
+    if (error) throw error;
+    if (!profile || profile.id !== user.id || !profile.is_active || profile.role !== 'Admin' || !profile.shop_id) {
+      return res.status(403).json({ error: 'This account does not have an active shop. Contact the system owner.' });
     }
-
-    return res.json({
-      status: 'ok',
-      message: 'POS API is running',
-      database: 'connected',
-      databaseMessage: data.message
-    });
+    const shop = profile.shop;
+    if (!shop || shop.id !== profile.shop_id || shop.owner_id !== user.id || !shop.is_active || !['Retail','Restaurant'].includes(shop.business_type)) {
+      return res.status(403).json({ error: 'Shop access is disabled' });
+    }
+    req.db = db;
+    req.user = { id: profile.id, name: profile.name, role: profile.role, shop_id: shop.id, shop_name: shop.name, business_type:shop.business_type };
+    return next();
   } catch (error) {
-    console.error('Database health check failed:', error.message);
-
-    return res.status(503).json({
-      status: 'error',
-      message: 'POS API is running',
-      database: 'connection check failed'
-    });
+    console.error('Shop authentication failed:', error.message);
+    return res.status(503).json({ error: 'Unable to verify shop access. Check the database setup.' });
   }
-});
-
-// Unknown API routes.
-app.use('/api', (req, res) => {
-  return res.status(404).json({
-    error: 'API route not found'
-  });
-});
-
-// Frontend homepage.
-app.get('/', (req, res, next) => {
-  res.sendFile(
-    path.join(__dirname, 'public', 'index.html'),
-    error => {
-      if (error) {
-        next(error);
-      }
-    }
-  );
-});
-
-// Frontend CSS, JavaScript, images, and other public files.
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Error handling.
-app.use((error, req, res, next) => {
-  if (res.headersSent) {
-    return next(error);
-  }
-
-  if (error.type === 'entity.parse.failed') {
-    return res.status(400).json({
-      error: 'Invalid JSON request'
-    });
-  }
-
-  if (error.type === 'entity.too.large') {
-    return res.status(413).json({
-      error: 'Request is too large'
-    });
-  }
-
-  if (error.code === 'ENOENT' || error.status === 404) {
-    return res.status(404).send(
-      'Frontend file not found. Place index.html inside pos-backend/public.'
-    );
-  }
-
-  console.error('Server error:', error.message);
-
-  return res.status(500).json({
-    error: 'Unexpected server error'
-  });
-});
-
-if (require.main === module) {
-  app.listen(PORT, '127.0.0.1', () => {
-    console.log(`POS running at http://127.0.0.1:${PORT}`);
-  });
 }
-
-module.exports = app;
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: 'Please log in to continue' });
+    if (!roles.includes(req.user.role)) return res.status(403).json({ error: 'You do not have permission for this action' });
+    return next();
+  };
+}
+module.exports = { requireAuth, requireRole };
