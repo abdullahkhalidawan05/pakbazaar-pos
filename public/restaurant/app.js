@@ -19,7 +19,7 @@ const note=(label,name,value='',max=500)=>'<label>'+label+'<textarea name="'+nam
 function notice(text='',error=false){$('#notice').textContent=text;$('#notice').dataset.error=String(error);}
 function notify(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function recovery(){const p=pending();$('#pending').hidden=!p;$('#recover').disabled=busy;}
-function clearSession(){generation++;token='';user=null;products=[];tables=[];orders=[];customers=[];settings={};cart={};draft=null;$('#dialog').close();$('#print-slip').replaceChildren();write('pos_access_token',null);}
+function clearSession(){generation++;businessGeneration++;businessState.rows=[];businessState.report=null;$('#app').replaceChildren();$('#nav').replaceChildren();token='';user=null;products=[];tables=[];orders=[];customers=[];settings={};cart={};draft=null;$('#dialog').close();$('#print-slip').replaceChildren();write('pos_access_token',null);}
 function signOut(){if(busy)return;if(Object.keys(cart).length&&!confirm('Sign out and clear your unsaved order?'))return;clearSession();location.replace('/');}
 async function api(url,body,method=body?'POST':'GET'){
  const owner=token;let response;
@@ -40,18 +40,18 @@ async function mutate(url,body,method='POST',recover=false){
  finally{setBusy(false);}
 }
 async function refresh(force=false){
- if(!user||busy)return;const own=++generation;loading=true;$('#refresh').disabled=true;$('#connection').textContent='Refreshing…';
+ if(!user||busy)return;if(businessViews[page])return loadBusinessTool();const own=++generation;loading=true;$('#refresh').disabled=true;$('#connection').textContent='Refreshing…';
  const scope=page==='delivery'?'Delivery':page==='orders'?filter:'Active';
  const url=scope==='Delivery'?'/api/restaurant/deliveries?page='+pageNo:'/api/restaurant/orders?'+new URLSearchParams({status:scope,page:String(pageNo)});
  try{const fresh=!force&&Date.now()-resourceFresh<30000;const [ps,ts,os,ss,cs]=await Promise.all([fresh?products:api('/api/products'),api('/api/restaurant/tables'),api(url),fresh?settings:api('/api/settings'),fresh?customers:api('/api/customers')]);if(own!==generation||!user)return;
  if(!fresh)resourceFresh=Date.now();products=ps;tables=ts;orders=os.orders;totalRows=os.total;pageNo=os.page;settings=ss;customers=cs;
- $('#venueName').textContent=settings.store_name||user.shop_name;$('#profileName').textContent=user.name+' · Restaurant';$('#connection').textContent='Updated '+new Date().toLocaleTimeString();render();notice('');
+ applyRestaurantName();$('#profileName').textContent=user.name+' · Restaurant';$('#connection').textContent='Updated '+new Date().toLocaleTimeString();render();notice('');
  }catch(e){if(own===generation){notice(e.message,true);$('#connection').textContent='Refresh failed';}}
  finally{if(own===generation){loading=false;$('#refresh').disabled=busy;recovery();}}
 }
 function nav(){
- $('#nav').innerHTML='<div class="nav-label">WORKSPACE</div>'+pages.map(([p,l])=>'<a class="nav-link '+(page===p?'active':'')+'" '+(page===p?'aria-current="page"':'')+' href="#'+p+'">'+icon(p)+l+'</a>').join('')+'<div class="nav-label">BUSINESS TOOLS</div><a class="nav-link" href="/?tools=sales">Sales, profit & invoices</a><a class="nav-link" href="/?tools=expenses">Expenses</a><a class="nav-link" href="/?tools=stock">Stock & portions</a><a class="nav-link" href="/?tools=credit">Customer credit</a><a class="nav-link" href="/?tools=settings">Store & receipt settings</a>'+button('Change password','data-password');
- $('#crumb').textContent=pages.find(([p])=>p===page)?.[1]||'Overview';
+ $('#nav').innerHTML='<div class="nav-label">WORKSPACE</div>'+pages.map(([p,l])=>'<a class="nav-link '+(page===p?'active':'')+'" '+(page===p?'aria-current="page"':'')+' href="#'+p+'">'+icon(p)+l+'</a>').join('')+'<div class="nav-label">BUSINESS TOOLS</div>'+businessPages.map(([p,l])=>'<a class="nav-link '+(page===p?'active':'')+'" '+(page===p?'aria-current="page"':'')+' href="#'+p+'">'+l+'</a>').join('')+button('Change password','data-password');
+ $('#crumb').textContent=[...pages,...businessPages].find(([p])=>p===page)?.[1]||'Overview';
 }
 function pager(){return '<div class="toolbar">'+button('Previous','data-page="-1" '+(pageNo<=1?'disabled':''))+'<span>Page '+pageNo+' · '+totalRows+' matching orders</span>'+button('Next','data-page="1" '+(pageNo*50>=totalRows?'disabled':''))+'</div>';}
 const orderName=o=>'<span title="'+esc(o.order_no)+'">#'+esc(o.order_no.replace(/^ORD-/, '').slice(0,8).toUpperCase())+'</span>';
@@ -78,7 +78,7 @@ function orderFlow(){
 function menu(){return heading('Menu management','Menu items share your shop’s product and portion inventory.',button('Add menu item','data-menu="new"',true))+'<section class="panel section"><p class="form-hint">To replenish portions or change receipt design, use Stock & portions or Store & receipt settings.</p><div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Portions</th><th></th></tr></thead><tbody>'+products.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.category)+'</td><td>'+money(p.retail_price)+'</td><td>'+esc(p.stock)+'</td><td>'+button('Edit','data-menu="'+p.id+'"')+'</td></tr>').join('')+'</tbody></table></div></section>';}
 function customerView(){return heading('Customers','Shared with customer credit and the POS customer register.',button('Add customer','data-customer="new"',true))+'<div class="grid section">'+customers.map(c=>'<article class="tile"><h3>'+esc(c.name)+'</h3><p class="sub">'+esc(c.phone||'No phone recorded')+'</p>'+button('Edit','data-customer="'+c.id+'"')+'</article>').join('')+'</div>';}
 function online(){return heading('Imported online orders','Staff can enter orders received through a website, phone or messaging channel.')+'<section class="panel section"><h2>Record an externally received order</h2><p class="sub">Choose Online as the source when reviewing an order. This workspace is for authenticated staff. A public customer storefront, online payments and automatic order ingestion are not included.</p>'+button('Enter an order','data-new',true)+'</section>';}
-function render(){if(!user)return;nav();const views={overview,orders:orderList,pos:orderFlow,kitchen,delivery:deliveries,tables:tableView,menu,customers:customerView,online};$('#app').innerHTML=views[page]();recovery();}
+function render(){if(!user)return;nav();const views={overview,orders:orderList,pos:orderFlow,kitchen,delivery:deliveries,tables:tableView,menu,customers:customerView,online,...businessViews};$('#app').innerHTML=views[page]();recovery();}
 const dialog=$('#dialog');
 function closeModal(){if(busy)return;dialog.close();modalFocus?.focus();}
 function modal(title,body,submit,label='Save'){
@@ -131,8 +131,8 @@ function printPreview(o,type,sale=null,items=null){
 }
 async function printOrder(id,type){const o=await getOrder(id);if(type==='customer'&&o.status==='Paid'){const s=await api('/api/sales/'+o.paid_sale_id);printPreview(o,type,s,s.sale_items);}else printPreview(o,type);}
 $('#refresh').onclick=()=>{if(Object.keys(cart).length&&!confirm('Refresh menu and stock? Your draft will remain; server validates availability when saved.'))return;void refresh(true);};$('#logout').onclick=signOut;
-$('#recover').onclick=async()=>{const p=pending();if(!p||p.shop!==user.shop_id)return notice('Saved request does not match this shop.',true);if(!/^\/api\/restaurant\/(tablehouse-orders|tables|orders\/[0-9a-f-]+\/(pay|status|delivery))$/.test(p.url)||p.method!=='POST')return notice('Saved request is invalid. Contact support before clearing it.',true);
- try{const result=await mutate(p.url,p.body,p.method,true);if(result.order){cart={};draft=null;}dialog.close();await refresh();notice('Saved request confirmed. Open the order to check or reprint its receipt.');}catch(e){notice(e.message,true);await refresh();}};
+$('#recover').onclick=async()=>{const p=pending();if(!p||p.shop!==user.shop_id)return notice('Saved request does not match this shop.',true);if(!(/^\/api\/restaurant\/(tablehouse-orders|tables|orders\/[0-9a-f-]+\/(pay|status|delivery))$/.test(p.url)||/^\/api\/(expenses|stock\/adjust|credits\/[1-9][0-9]*\/pay)$/.test(p.url))||p.method!=='POST')return notice('Saved request is invalid. Contact support before clearing it.',true);
+ try{const result=await mutate(p.url,p.body,p.method,true);if(result.order){cart={};draft=null;}dialog.close();await refresh();notice(p.url.startsWith('/api/restaurant/')?'Saved request confirmed. Open the order to check or reprint its receipt.':'Saved business action confirmed. Records refreshed.');}catch(e){notice(e.message,true);await refresh();}};
 // All actions go through the same authenticated request layer; never mutate local records as truth.
 document.addEventListener('click',async e=>{const a=e.target.closest('button');if(!a||a.disabled||busy||!user)return;const d=a.dataset;try{
  if('close'in d)return closeModal();if('new'in d)return newOrder();if(d.table)return newOrder(d.table);if('review'in d)return reviewOrder();
@@ -146,7 +146,7 @@ window.addEventListener('afterprint',()=>document.body.classList.remove('printin
 dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 document.addEventListener('input',e=>{if(e.target.dataset.lineNote){const i=cart[e.target.dataset.lineNote];if(i)i.note=e.target.value;}if(e.target.id==='menuSearch'){const caret=e.target.selectionStart;search=e.target.value;render();$('#menuSearch').focus();$('#menuSearch').setSelectionRange(caret,caret);}});
 document.addEventListener('change',e=>{if(e.target.id==='orderFilter'){filter=e.target.value;pageNo=1;void refresh();}});
-function route(){if(!user)return;const next=location.hash.slice(1);page=pages.some(([p])=>p===next)?next:'overview';pageNo=1;search='';render();void refresh();}
+function route(){if(!user)return;generation++;loading=false;const next=location.hash.slice(1);page=[...pages,...businessPages].some(([p])=>p===next)?next:'overview';pageNo=1;businessState.page=1;businessGeneration++;search='';render();void refresh();}
 window.addEventListener('hashchange',()=>{if(busy){notice('Wait for the current save to finish before navigating.');return;}route();});
 window.addEventListener('beforeunload',e=>{if(busy||Object.keys(cart).length){e.preventDefault();e.returnValue='';}});
 (async()=>{token=read('pos_access_token')||'';if(!token){location.replace('/');return;}try{const me=await api('/api/auth/me');if(me.user.business_type!=='Restaurant'){location.replace('/');return;}user=me.user;route();}catch(e){notice(e.message,true);$('#app').innerHTML='<section class="panel login"><h1>Unable to open Tablehouse</h1><p class="sub">'+esc(e.message)+'</p><a class="btn" href="/">Return to sign in</a></section>';}})();
