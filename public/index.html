@@ -3048,6 +3048,8 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
     }
 
     function updateActiveUserUI() {
+      if(currentUser.id&&currentUser.business_type==='Restaurant'&&!new URLSearchParams(location.search).has('tools')) { location.replace('/restaurant/');return; }
+
       document.getElementById('activeUserName').textContent = currentUser.name;
       const roleBadge = document.getElementById('activeUserRole');
       roleBadge.textContent = currentUser.role;
@@ -3846,7 +3848,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('loginError').textContent='';
       try {
         const data=await post('/api/auth/login',{email:document.getElementById('loginEmail').value.trim(),password:document.getElementById('loginPassword').value});
-        authToken=data.access_token;writeSession('pos_access_token',authToken);currentUser=data.user;
+        authToken=data.access_token;writeSession('pos_access_token',authToken);currentUser=data.user;if(currentUser.business_type==='Restaurant'){location.replace('/restaurant/');return;}
         await syncFromBackend(['products','settings','customers']);document.getElementById('loginPassword').value='';document.getElementById('loginOverlay').style.display='none';showToast(`Welcome, ${currentUser.name}`);void syncFromBackend(['credits','sales','staff']).catch(()=>{});
       }catch(error){document.getElementById('loginError').textContent=error.message;}
       finally{button.disabled=false;}
@@ -3864,7 +3866,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       applyStoreBranding();updateActiveUserUI();renderCategories();renderProducts();renderCart();
       void checkBackendConnection();
       if(authToken) {
-        try { const data=await api('/api/auth/me');currentUser=data.user;await syncFromBackend(['products','settings','customers']);document.getElementById('loginOverlay').style.display='none';void syncFromBackend(['credits','sales','staff']).catch(()=>{}); }
+        try { const data=await api('/api/auth/me');currentUser=data.user;if(currentUser.business_type==='Restaurant'&&!new URLSearchParams(location.search).has('tools')){location.replace('/restaurant/');return;}await syncFromBackend(['products','settings','customers']);document.getElementById('loginOverlay').style.display='none';void syncFromBackend(['credits','sales','staff']).catch(()=>{}); }
         catch(error){logout();document.getElementById('loginError').textContent=error.message;}
       }
       if(!['http:','https:'].includes(location.protocol)) document.getElementById('loginError').textContent='Put this file in public/index.html and open http://127.0.0.1:3000.';
@@ -4541,6 +4543,13 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
 })();
 
 </script>
+
+<script>
+(()=>{let opened=false;const requested=new URLSearchParams(location.search).get('tools');if(!requested)return;
+const ids={sales:'btnOpenSales',expenses:'btnOpenExpenses',stock:'btnOpenStock',credit:'btnOpenCredit',settings:'btnOpenSettings'};
+const inspect=()=>{if(opened||!currentUser.id||document.getElementById('loginOverlay').style.display!=='none')return;opened=true;if(currentUser.business_type==='Restaurant'){const link=document.createElement('a');link.href='/restaurant/';link.textContent='← Back to Tablehouse';link.className='btn-nav';link.style.cssText='display:block;margin:12px;padding:12px;text-align:center;background:#6044cf;color:white;border-radius:9px';document.querySelector('.catalog-panel').prepend(link);}document.getElementById(ids[requested]||'btnOpenSales').click();};
+new MutationObserver(inspect).observe(document.getElementById('loginOverlay'),{attributes:true,attributeFilter:['style']});inspect();
+})();
+</script>
 </body>
 </html>
-
