@@ -86,6 +86,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     return res.json({
       message: 'Login successful',
       access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
       expires_at: data.session.expires_at,
       user: {
         id: profile.id,
@@ -218,3 +219,6 @@ router.post('/change-password', requireAuth, passwordLimiter, async (req, res) =
     }
   }
 });
+
+// Offline billing routes share the existing /api/auth mount.
+router.use('/offline', require('./offline'));
