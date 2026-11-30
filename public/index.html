@@ -2860,7 +2860,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       document.getElementById('stockDialog')?.close();
       invalidateApiCache();Object.keys(resourceSignatures).forEach(key=>delete resourceSignatures[key]);
       salesArchive={rows:[],page:1,total:0,from:'',to:'',receipt:'',loaded:false,token:''};archiveReport=null;document.getElementById('salesHistoryFilters').reset();document.getElementById('salesTableBody').replaceChildren();
-      window.resetRestaurant?.();window.resetShopExpenses?.();window.checkoutFeedback?.('');window.setCheckoutBusy?.(false);
+      window.POSOffline?.lock();window.resetRestaurant?.();window.resetShopExpenses?.();window.checkoutFeedback?.('');window.setCheckoutBusy?.(false);
       authToken=''; writeSession('pos_access_token',null);
       currentUser={name:'Not signed in',role:'Guest',id:null};
       products=[]; staffList=[]; creditRecords=[]; customers=[]; salesHistory=[]; cart.clear(); resetCheckoutDiscount();
@@ -3402,6 +3402,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
       try {
         let body=pending;
         if(body) {
+          if(window.POSOffline?.enabledForCurrent()&&!(await window.POSOffline.hasBill(body.request_id)))throw new Error('An earlier online checkout is unconfirmed. Disable Device billing in Sync Centre and recover it online before creating more bills.');
           if(!confirm('Retry the earlier unconfirmed checkout? This retries its original items and payment.')) return;
         } else {
           const totals=checkoutTotals();if(totals.error)throw new Error(totals.error);
@@ -3419,7 +3420,7 @@ body.business-restaurant .catalog-body,body.business-restaurant .cart-panel,body
           writeSession(`pos_pending_sale_${currentUser.id}`, JSON.stringify(body));
         }
         let result;
-        try { result=await post('/api/sales',body); }
+        try { result=await (window.POSOffline?.enabledForCurrent()?window.POSOffline.checkout(body):post('/api/sales',body)); }
         catch(error) {
           if(error.status && error.status>=400 && error.status<500 && error.status!==409) writeSession(`pos_pending_sale_${currentUser.id}`, null);
           throw error;
@@ -4552,5 +4553,6 @@ new MutationObserver(inspect).observe(document.getElementById('loginOverlay'),{a
 })();
 </script>
 <script src="/retail-labels.js?v=1" defer></script>
+<script src="/offline-core.js" defer></script><script src="/offline-billing.js" defer></script>
 </body>
 </html>
