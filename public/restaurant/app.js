@@ -48,7 +48,7 @@ async function refresh(force=false){
  if(!fresh)resourceFresh=Date.now();products=ps;tables=ts;orders=os.orders;totalRows=os.total;pageNo=os.page;settings=ss;customers=cs;
  applyRestaurantName();$('#profileName').textContent=user.name+' · Restaurant';$('#connection').textContent='Updated '+new Date().toLocaleTimeString();render();notice('');
  }catch(e){if(own===generation){notice(e.message,true);$('#connection').textContent='Refresh failed';}}
- finally{if(own===generation){loading=false;$('#refresh').disabled=busy;recovery();}}
+ finally{if(own===generation){loading=false;$('#refresh').disabled=busy;recovery();if(typeof updateProChrome==='function')updateProChrome();}}
 }
 function nav(){
  $('#nav').innerHTML='<div class="nav-label">WORKSPACE</div>'+pages.map(([p,l])=>'<a class="nav-link '+(page===p?'active':'')+'" '+(page===p?'aria-current="page"':'')+' href="#'+p+'">'+icon(p)+l+'</a>').join('')+'<div class="nav-label">BUSINESS TOOLS</div>'+businessPages.map(([p,l])=>'<a class="nav-link '+(page===p?'active':'')+'" '+(page===p?'aria-current="page"':'')+' href="#'+p+'">'+l+'</a>').join('')+button('Change password','data-password');
@@ -145,7 +145,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('button');i
 $('#nav').addEventListener('click',e=>{if(busy&&e.target.closest('a')){e.preventDefault();notice('Wait for the current save to finish.');}});
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing-slip'));
 dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
-document.addEventListener('input',e=>{if(e.target.dataset.lineNote){const i=cart[e.target.dataset.lineNote];if(i)i.note=e.target.value;}if(e.target.id==='menuSearch'){const caret=e.target.selectionStart;search=e.target.value;render();$('#menuSearch').focus();$('#menuSearch').setSelectionRange(caret,caret);}});
+document.addEventListener('input',e=>{if(e.target.dataset.lineNote){const i=cart[e.target.dataset.lineNote];if(i)i.note=e.target.value;}if(e.target.id==='menuSearch'&&!e.isComposing){if(typeof scheduleMenuSearch==='function')scheduleMenuSearch(e.target);else{search=e.target.value;render();}}});
 document.addEventListener('change',e=>{if(e.target.id==='orderFilter'){filter=e.target.value;pageNo=1;void refresh();}});
 function route(){if(!user)return;generation++;loading=false;const next=location.hash.slice(1);page=[...pages,...businessPages].some(([p])=>p===next)?next:'overview';pageNo=1;businessState.page=1;businessGeneration++;search='';render();void refresh();}
 window.addEventListener('hashchange',()=>{if(busy){notice('Wait for the current save to finish before navigating.');return;}route();});
