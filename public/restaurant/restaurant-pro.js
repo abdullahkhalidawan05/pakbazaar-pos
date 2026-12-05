@@ -5,7 +5,7 @@ const proRequests=new Map(),proFeedCache=new Map();
 function proEl(id){return document.getElementById(id);}
 function proRequestStatus(){const e=proEl('proRequestStatus');if(e){e.hidden=proPending===0;e.setAttribute('aria-busy',String(proPending>0));}}
 api=function(url,body,method=body?'POST':'GET'){
- const owner=token,key=owner+'|'+method+'|'+url,quiet=url.startsWith('/api/restaurant/live');
+ const owner=token,key=owner+'|'+method+'|'+url,quiet=url.startsWith('/api/restaurant/live')||url.startsWith('/api/restaurant/kitchen?');
  if(method==='GET'&&proRequests.has(key))return proRequests.get(key);
  const work=(async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),method==='GET'?15000:30000);const start=performance.now();
  if(!quiet){proPending++;proRequestStatus();}
@@ -53,13 +53,29 @@ kitchen=function(){
  '<div class="pro-service-metrics">'+queues.map((s,i)=>'<article><span class="pro-state-dot state-'+s.toLowerCase()+'"></span><span>'+s+'</span><strong>'+Math.max(counts[i]||0,orders.filter(o=>proState(o)===s).length)+'</strong></article>').join('')+'</div><div class="fast-kitchen section">'+queues.map(s=>'<section class="column pro-column-'+s.toLowerCase()+'"><h2>'+s+' <span class="badge">'+orders.filter(o=>proState(o)===s).length+' on this page</span></h2>'+ (orders.some(o=>proState(o)===s)?orders.filter(o=>proState(o)===s).map(o=>'<article class="tile kitchen-ticket"><div class="split"><strong class="pro-ticket-no" title="'+esc(o.order_no)+'">'+esc(o.order_no)+'</strong><span class="pro-age" data-pro-age="'+new Date(o.created_at).getTime()+'"></span></div><div class="pro-ticket-meta"><span>'+esc(o.order_type)+'</span><span>'+esc(customerName(o))+'</span><span class="badge">'+(o.status==='Paid'?'Paid':'Unpaid check')+'</span></div><ul>'+o.items.map(i=>'<li><strong><span class="pro-qty">'+esc(i.qty)+'</span> '+esc(i.name)+'</strong>'+(i.note?'<p class="kitchen-note">'+esc(i.note)+'</p>':'')+'</li>').join('')+'</ul>'+(o.note?'<p class="kitchen-note">'+esc(o.note)+'</p>':'')+'<div class="print-actions">'+(o.status==='Paid'?paidKitchenActions(o):button('View / update','data-order="'+esc(o.id)+'"'))+button('Print slip','data-print-kitchen="'+esc(o.id)+'"')+'</div></article>').join(''):'<div class="pro-empty-column"><span aria-hidden="true">✓</span><p>No '+s.toLowerCase()+' tickets on this page</p></div>')+'</section>').join('')+'</div>'+pager();
 };
 pollRestaurant=async function(){
- if(liveRunning||!user||busy||loading||document.hidden||!navigator.onLine||dialog.open||!['overview','orders','kitchen','delivery','tables','pos'].includes(page))return;
+ if(liveRunning||!user||busy||loading||document.hidden||!navigator.onLine||(dialog.open&&page!=='kitchen')||!['overview','orders','kitchen','delivery','tables','pos'].includes(page))return;
  // Typing never blocks the kitchen refresh on another screen; the POS is not redrawn.
  if(page!=='pos'&&document.activeElement?.matches('input,select,textarea'))return;
- liveRunning=true;const owner=token,own=generation,view=page;
+ liveRunning=true;const owner=token,own=generation,view=page,requestedPage=pageNo;
  const feedView=view==='kitchen'?'kitchen':view==='delivery'?'delivery':view==='orders'&&filter!=='Active'?'orders':'active';
  const cacheKey=[owner,feedView,filter,pageNo].join('|'),known=proFeedCache.get(cacheKey);
  try{
+  if(view==='kitchen'){
+   // Use the same authoritative order list as the manual Refresh button.
+   const result=await api('/api/restaurant/kitchen?page='+requestedPage);
+   if(owner!==token||own!==generation||page!==view||requestedPage!==pageNo||busy||loading||!user)return;
+   if(!Array.isArray(result.orders))throw Error('Kitchen response incomplete.');
+   const signature=rows=>JSON.stringify(rows.map(o=>[o.id,o.version,o.status,o.kitchen_state]));
+   const changed=signature(orders)!==signature(result.orders)||totalRows!==result.total;
+   const previousIds=new Set(orders.map(o=>o.id));
+   if(proAppliedKey===cacheKey&&result.orders.some(o=>!previousIds.has(o.id)))proAudioTone();
+   orders=result.orders;totalRows=result.total;
+   proFeedCounts={queued:0,preparing:0,ready:0};
+   proAppliedKey=cacheKey;
+   if(changed)render();
+   proLastSync=Date.now();liveFailures=0;proEl('connection').textContent='Live · '+new Date(proLastSync).toLocaleTimeString();updateProChrome();
+   return;
+  }
   const q=new URLSearchParams({view:feedView,status:filter,page:String(pageNo),revision:known?.revision||''});const result=await api('/api/restaurant/live?'+q);
   if(owner!==token||own!==generation||view!==page||busy||loading||!user)return;
   if(!result.unchanged){proFeedCache.set(cacheKey,result);if(proFeedCache.size>32)proFeedCache.delete(proFeedCache.keys().next().value);}
