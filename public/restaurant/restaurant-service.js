@@ -1,14 +1,29 @@
 'use strict';
 (() => {
   const groups = [
-    { name: 'Toppings', key: 'toppings', categories: ['toppings', 'extras', 'add ons'], multi: true },
-    { name: 'Drink', key: 'drink', categories: ['drink', 'drinks', 'beverages'] },
-    { name: 'Meal upgrade', key: 'meal', categories: ['meal upgrade', 'meal upgrades'] }
+    { name: 'Toppings', key: 'toppings', categories: ['topping','toppings','extra topping','extra toppings','extra','extras','add on','add ons','addon','addons','pizza toppings'], multi: true },
+    { name: 'Drink', key: 'drink', categories: ['drink','drinks','beverage','beverages','soft drinks','cold drinks'] },
+    { name: 'Meal upgrade', key: 'meal', categories: ['meal upgrade','meal upgrades','meal add ons','meal add on','make it a meal'] }
   ];
 
   function categoryOf(product) {
-    return String(product.category || '').trim().toLowerCase().replace(/-/g, ' ');
+    return String(product.category || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
+
+  window.restaurantMenuKind = product => {
+    const category = categoryOf(product);
+    if (groups.some(group => group.categories.includes(category))) return 'addon';
+    return ['combo','combos','deal','deals','combo deal','combo deals','deals combos','meal deal','meal deals','meal','meals'].includes(category) ? 'combo' : 'main';
+  };
+
+  const baseMenu = menu;
+  menu = function () {
+    return baseMenu() + '<section class="panel section"><h2>Toppings, drinks and deals</h2>' +
+      '<p>Add each option with its own selling price and available portions.</p>' +
+      '<div class="toolbar">' + [['Toppings','Add topping'],['Drinks','Add drink'],
+        ['Meal Upgrades','Add meal upgrade'],['Combos','Add combo']].map(([category,label]) =>
+        button(label,'data-service-new="'+category+'"')).join('') + '</div></section>';
+  };
 
   function openChoices(product) {
     const choices = groups.map(group => ({
@@ -18,8 +33,14 @@
     })).filter(group => group.options.length);
 
     const isAddon = groups.some(group => group.categories.includes(categoryOf(product)));
-    if (isAddon || !choices.length) {
+    if (isAddon) {
       addToCart([product]);
+      return;
+    }
+    if (!choices.length) {
+      modal('No available options',
+        '<p>Add a topping, drink or meal upgrade in Menu Management and give it stock, then reopen POS.</p>',
+        null);
       return;
     }
 
@@ -87,6 +108,13 @@
   }
 
   document.addEventListener('click', event => {
+    const setup = event.target.closest('[data-service-new]');
+    if (setup && user && !busy && !setup.disabled) {
+      menuForm('new');
+      const category = dialog.querySelector('[name=category]');
+      if (category) category.value = setup.dataset.serviceNew;
+      return;
+    }
     const target = event.target.closest('[data-menu-pick]');
     if (!target || target.disabled || !user || busy) return;
     const product = products.find(item => String(item.id) === target.dataset.menuPick);
